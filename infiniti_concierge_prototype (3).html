@@ -1,0 +1,5541 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Infiniti Concierge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --green: #1a3a32;
+  --green-deep: #0e2520;
+  --green-soft: #1f4339;
+  --cream: #f4ede0;
+  --cream-warm: #ebe1cf;
+  --sand: #d4c4a8;
+  --gold: #b89968;
+  --gold-bright: #d4ad7a;
+  --ink: #14110e;
+
+  /* LIGHT */
+  --bg: var(--cream);
+  --fg: var(--green);
+  --fg-strong: var(--green);
+  --fg-muted: rgba(26, 58, 50, 0.62);
+  --fg-faint: rgba(26, 58, 50, 0.42);
+  --surface-low: rgba(26, 58, 50, 0.04);
+  --surface-mid: rgba(26, 58, 50, 0.08);
+  --hairline: rgba(26, 58, 50, 0.14);
+  --hairline-strong: rgba(26, 58, 50, 0.24);
+  --inverse-bg: var(--green);
+  --inverse-fg: var(--cream);
+  --inverse-fg-muted: rgba(244, 237, 224, 0.72);
+  --inverse-fg-faint: rgba(244, 237, 224, 0.5);
+  --inverse-hairline: rgba(244, 237, 224, 0.18);
+  --accent: var(--gold);
+  --accent-soft: var(--sand);
+  --accent-on-inverse: var(--sand);
+}
+
+body.dark {
+  --bg: var(--green-deep);
+  --fg: var(--cream);
+  --fg-strong: var(--cream);
+  --fg-muted: rgba(244, 237, 224, 0.78);
+  --fg-faint: rgba(244, 237, 224, 0.5);
+  --surface-low: rgba(244, 237, 224, 0.05);
+  --surface-mid: rgba(244, 237, 224, 0.09);
+  --hairline: rgba(244, 237, 224, 0.14);
+  --hairline-strong: rgba(244, 237, 224, 0.26);
+  --inverse-bg: var(--cream);
+  --inverse-fg: var(--ink);
+  --inverse-fg-muted: rgba(20, 17, 14, 0.72);
+  --inverse-fg-faint: rgba(20, 17, 14, 0.5);
+  --inverse-hairline: rgba(20, 17, 14, 0.14);
+  --accent: var(--gold-bright);
+  --accent-soft: var(--sand);
+  --accent-on-inverse: var(--gold);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+html, body {
+  background: #1c1815;
+  font-family: 'Inter Tight', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button { font-family: inherit; cursor: pointer; }
+input { font-family: inherit; }
+
+.stage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 20% 0%, #2a2520 0%, transparent 50%),
+    radial-gradient(circle at 80% 100%, #1a1612 0%, transparent 50%),
+    #1c1815;
+}
+
+.phone {
+  width: 100%;
+  max-width: 390px;
+  height: 844px;
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 44px;
+  overflow: hidden;
+  position: relative;
+  box-shadow:
+    0 0 0 1px rgba(244, 237, 224, 0.06),
+    0 40px 80px -20px rgba(0, 0, 0, 0.6),
+    0 20px 40px -10px rgba(0, 0, 0, 0.4);
+  transition: background 0.5s ease, color 0.5s ease;
+}
+
+body.dark .phone {
+  background:
+    radial-gradient(circle at 50% 0%, var(--green-soft) 0%, transparent 70%),
+    var(--green-deep);
+}
+
+@media (max-width: 430px) {
+  .stage { padding: 0; }
+  .phone { border-radius: 0; height: 100vh; box-shadow: none; max-width: 100%; }
+}
+
+.phone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 1000;
+  mix-blend-mode: overlay;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(20px);
+  transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 24px;
+}
+
+.screen::-webkit-scrollbar { display: none; }
+
+.screen.active {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 32px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fg);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg);
+}
+body.dark .status-bar {
+  background: var(--green-deep);
+}
+.status-icons { display: flex; gap: 6px; align-items: center; opacity: 0.75; }
+
+.nav {
+  padding: 12px 22px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-shrink: 0;
+  position: sticky;
+  top: 30px;
+  z-index: 50;
+  background: linear-gradient(to bottom, var(--bg) 0%, var(--bg) 70%, transparent 100%);
+}
+body.dark .nav {
+  background: linear-gradient(to bottom, var(--green-deep) 0%, var(--green-deep) 70%, transparent 100%);
+}
+
+.nav-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg);
+  transition: all 0.3s ease;
+}
+
+.nav-btn:hover {
+  background: var(--surface-low);
+  border-color: var(--fg-muted);
+}
+
+.nav-mark {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  color: var(--accent);
+  letter-spacing: 0.4em;
+  opacity: 0.6;
+  padding-left: 0.4em;
+}
+
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--hairline-strong);
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg);
+  transition: all 0.4s ease;
+  position: relative;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-low);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.theme-toggle .sun, .theme-toggle .moon {
+  position: absolute;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+body:not(.dark) .theme-toggle .sun { opacity: 1; transform: scale(1) rotate(0); }
+body:not(.dark) .theme-toggle .moon { opacity: 0; transform: scale(0.5) rotate(90deg); }
+body.dark .theme-toggle .sun { opacity: 0; transform: scale(0.5) rotate(-90deg); }
+body.dark .theme-toggle .moon { opacity: 1; transform: scale(1) rotate(0); }
+
+/* ============================================================
+   HOME — BALANCE AS HERO
+   ============================================================ */
+.home-greeting {
+  padding: 18px 28px 6px;
+  flex-shrink: 0;
+}
+
+.home-greeting .eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--fg-muted);
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.home-greeting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.greeting-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 26px;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--fg);
+}
+
+.greeting-name em { font-style: italic; color: var(--accent); }
+
+.unit-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  color: var(--fg-muted);
+  letter-spacing: 0.04em;
+}
+
+/* HERO BALANCE CARD */
+.hero-balance {
+  margin: 18px 22px 22px;
+  padding: 26px 24px 22px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: padding 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hero-balance.collapsed {
+  padding: 16px 20px;
+}
+
+.hero-balance::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.6;
+}
+
+.hero-balance::after {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(184, 153, 104, 0.12) 0%, transparent 60%);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+.hero-balance.collapsed::after {
+  opacity: 0;
+}
+
+.hero-toggle {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(244, 237, 224, 0.08);
+  border: 1px solid rgba(244, 237, 224, 0.16);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 2;
+}
+
+.hero-toggle:hover {
+  background: rgba(244, 237, 224, 0.12);
+  border-color: var(--accent);
+}
+
+.hero-toggle svg {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hero-balance.collapsed .hero-toggle {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.hero-balance.collapsed .hero-toggle svg {
+  transform: rotate(180deg);
+}
+
+.hero-eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+  margin-bottom: 14px;
+  font-weight: 500;
+  position: relative;
+  max-height: 24px;
+  opacity: 1;
+  transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.4s ease;
+  overflow: hidden;
+}
+
+.hero-balance.collapsed .hero-eyebrow {
+  max-height: 0;
+  opacity: 0;
+  margin-bottom: 0;
+}
+
+.hero-amount {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 56px;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--inverse-fg);
+  margin-bottom: 6px;
+  position: relative;
+  transition: font-size 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), margin 0.4s ease;
+}
+
+.hero-balance.collapsed .hero-amount {
+  font-size: 28px;
+  margin-bottom: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.hero-amount .currency {
+  font-size: 14px;
+  color: var(--accent-on-inverse);
+  margin-right: 6px;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  transition: font-size 0.4s ease, letter-spacing 0.4s ease;
+}
+
+.hero-balance.collapsed .hero-amount .currency {
+  font-size: 11px;
+  margin-right: 4px;
+  letter-spacing: 0.1em;
+}
+
+.hero-amount .cents {
+  font-size: 22px;
+  color: var(--inverse-fg-faint);
+  transition: font-size 0.4s ease;
+}
+
+.hero-balance.collapsed .hero-amount .cents {
+  font-size: 13px;
+}
+
+.hero-period {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--inverse-fg-muted);
+  margin-bottom: 20px;
+  position: relative;
+  max-height: 24px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.4s ease, font-size 0.4s ease;
+}
+
+.hero-balance.collapsed .hero-period {
+  max-height: 0;
+  opacity: 0;
+  margin-bottom: 0;
+}
+
+.hero-balance.collapsed .hero-amount-inline-period {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--inverse-fg-faint);
+  letter-spacing: 0.02em;
+  display: inline;
+}
+
+.hero-amount-inline-period {
+  display: none;
+}
+
+.hero-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid var(--inverse-hairline);
+  position: relative;
+  max-height: 60px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-height 0.4s ease, opacity 0.3s ease, padding 0.4s ease, border-color 0.4s ease;
+}
+
+.hero-balance.collapsed .hero-meta {
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  border-top-color: transparent;
+}
+
+.hero-meta-left {
+  font-size: 11.5px;
+  color: var(--inverse-fg-muted);
+}
+
+.hero-meta-right {
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+/* Section labels */
+.section-label {
+  padding: 4px 28px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.section-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+
+.section-count {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+/* Active items */
+.active-list {
+  padding: 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.active-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  transition: all 0.3s ease;
+  text-align: left;
+  width: 100%;
+  color: var(--fg);
+}
+
+.active-item:hover {
+  background: var(--surface-mid);
+  border-color: var(--hairline-strong);
+}
+
+.item-status {
+  width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+}
+
+.item-status.live {
+  background: var(--accent);
+  animation: pulse-gold 2.4s infinite;
+}
+
+@keyframes pulse-gold {
+  0% { box-shadow: 0 0 0 0 rgba(184, 153, 104, 0.5); }
+  70% { box-shadow: 0 0 0 7px rgba(184, 153, 104, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(184, 153, 104, 0); }
+}
+
+.item-status.confirmed { background: var(--accent); opacity: 0.55; }
+.item-status.pending { background: var(--fg); opacity: 0.35; }
+
+.item-body { flex: 1; min-width: 0; }
+
+.item-title {
+  font-size: 13.5px;
+  color: var(--fg-strong);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  margin-bottom: 3px;
+}
+
+.item-meta { font-size: 11.5px; color: var(--fg-muted); }
+.item-meta em {
+  font-style: italic;
+  color: var(--accent);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 12.5px;
+}
+
+.item-action {
+  font-size: 10px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* Pedir Algo button */
+.request-block { margin: 4px 18px 22px; }
+
+.request-button {
+  width: 100%;
+  padding: 22px 24px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border: none;
+  border-radius: 18px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 19px;
+  display: flex; justify-content: space-between; align-items: center;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: relative; overflow: hidden;
+}
+
+.request-button:hover { transform: translateY(-1px); }
+
+.request-text { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+
+.request-label {
+  font-family: 'Inter Tight', sans-serif;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.request-cta { font-style: italic; color: var(--inverse-fg); }
+
+.request-arrow {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--fg);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.request-button:hover .request-arrow { transform: translateX(3px); }
+
+/* Notice */
+.notice {
+  margin: 0 18px 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(184, 153, 104, 0.06) 0%, transparent 100%);
+  display: flex; gap: 12px; align-items: flex-start;
+}
+
+.notice-icon {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--inverse-bg);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.notice-icon svg { width: 16px; height: 16px; }
+
+.notice-eyebrow {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.notice-text { font-size: 12.5px; color: var(--fg); line-height: 1.45; }
+.notice-text em {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--accent);
+  font-size: 13.5px;
+}
+
+.notice-actions { display: flex; gap: 14px; margin-top: 10px; }
+
+.notice-action {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+  background: none; border: none; padding: 0;
+  color: var(--accent);
+}
+
+.notice-action.secondary { color: var(--fg-muted); }
+
+/* Home beach teaser */
+.home-beach-teaser {
+  margin: 4px 18px 0;
+  padding: 14px 16px;
+  background: linear-gradient(135deg,
+    rgba(45, 95, 110, 0.12) 0%,
+    rgba(184, 153, 104, 0.08) 100%);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  width: calc(100% - 36px);
+  color: var(--fg);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.home-beach-teaser::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle, rgba(74, 138, 160, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.home-beach-teaser:hover {
+  border-color: var(--accent);
+  background: linear-gradient(135deg,
+    rgba(45, 95, 110, 0.18) 0%,
+    rgba(184, 153, 104, 0.12) 100%);
+}
+
+.home-beach-teaser-art {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2d5f6e 0%, #4a8aa0 100%);
+  color: var(--cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.home-beach-teaser-body {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.home-beach-teaser-eyebrow {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.home-beach-teaser-title {
+  font-size: 13.5px;
+  color: var(--fg-strong);
+  font-weight: 500;
+  margin-bottom: 2px;
+  letter-spacing: -0.005em;
+}
+
+.home-beach-teaser-title em {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--accent);
+  font-size: 14.5px;
+}
+
+.home-beach-teaser-meta {
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+.home-beach-teaser-arrow {
+  color: var(--accent);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+/* Footer */
+.footer-mark {
+  text-align: center;
+  padding: 24px 0 20px;
+  margin-top: auto;
+}
+
+.infinity {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  color: var(--accent);
+  letter-spacing: 0.6em;
+  opacity: 0.5;
+  margin-bottom: 5px;
+  padding-left: 0.4em;
+}
+
+.footer-tag {
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+
+/* ============================================================
+   PEDIR ALGO
+   ============================================================ */
+.heading-block { padding: 16px 28px 26px; flex-shrink: 0; }
+
+.heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 34px;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--fg-strong);
+}
+.heading em { font-style: italic; color: var(--accent); }
+
+.heading-eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--fg-muted);
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.input-block { margin: 0 18px 22px; }
+
+.input-shell {
+  background: var(--inverse-bg);
+  border-radius: 22px;
+  padding: 20px 20px 16px;
+  position: relative;
+  box-shadow: 0 12px 32px -12px rgba(26, 58, 50, 0.3);
+}
+
+.input-shell::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.5;
+  border-radius: 22px 22px 0 0;
+}
+
+.input-row { display: flex; align-items: center; gap: 12px; }
+
+.input-field {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 21px;
+  color: var(--inverse-fg);
+  letter-spacing: -0.005em;
+  padding: 0;
+  min-height: 32px;
+}
+
+.input-field::placeholder {
+  color: var(--inverse-fg-faint);
+  font-style: italic;
+}
+
+.input-arrow {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--fg);
+  border: none;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  flex-shrink: 0;
+}
+
+.input-arrow:hover {
+  transform: translateX(2px);
+  background: var(--accent);
+  color: var(--inverse-bg);
+}
+
+.input-helper {
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--inverse-hairline);
+  font-size: 11.5px;
+  color: var(--inverse-fg-muted);
+  line-height: 1.5;
+}
+
+.input-helper em {
+  font-style: italic;
+  font-family: 'Cormorant Garamond', serif;
+  color: var(--accent-on-inverse);
+  font-size: 13px;
+}
+
+.input-feedback {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--accent);
+  text-align: right;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.input-feedback.show { opacity: 1; }
+
+.section-divider {
+  display: flex; align-items: center; gap: 14px;
+  padding: 4px 28px 18px;
+}
+
+.divider-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--fg-muted);
+  font-weight: 500; flex-shrink: 0;
+}
+
+.divider-line { flex: 1; height: 1px; background: var(--hairline); }
+
+.grid {
+  padding: 0 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tile {
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  padding: 16px 16px 14px;
+  transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: relative; overflow: hidden;
+  text-align: left;
+  color: var(--fg);
+}
+
+.tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: var(--surface-mid);
+}
+
+.tile-icon {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  background: var(--surface-mid);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 12px;
+  color: var(--fg-strong);
+  transition: all 0.4s ease;
+}
+
+.tile:hover .tile-icon {
+  background: var(--inverse-bg);
+  color: var(--accent);
+}
+
+.tile-title {
+  font-size: 14px; font-weight: 500;
+  color: var(--fg-strong);
+  letter-spacing: -0.005em;
+  margin-bottom: 2px;
+}
+
+.tile-sub {
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+
+.tile-status {
+  position: absolute;
+  top: 14px; right: 14px;
+  font-size: 8.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.tile-status::before {
+  content: '';
+  display: inline-block;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 5px;
+  vertical-align: middle;
+  margin-bottom: 2px;
+}
+
+/* ============================================================
+   VALET
+   ============================================================ */
+.valet-hero {
+  margin: 12px 22px 20px;
+  padding: 32px 24px 28px;
+  border-radius: 24px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.valet-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(184, 153, 104, 0.18) 0%, transparent 60%);
+}
+
+.valet-status-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+  margin-bottom: 14px;
+  font-weight: 500;
+  position: relative;
+}
+
+.valet-eta {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  margin-bottom: 6px;
+  position: relative;
+}
+
+.valet-eta-unit {
+  font-size: 22px;
+  color: var(--accent-on-inverse);
+  font-style: italic;
+  margin-left: 6px;
+}
+
+.valet-eta-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 16px;
+  color: var(--inverse-fg-muted);
+  margin-bottom: 22px;
+  position: relative;
+}
+
+.valet-pulse {
+  display: flex; justify-content: center; gap: 8px;
+  position: relative;
+  margin-bottom: 6px;
+}
+
+.pulse-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: dot-pulse 1.5s ease-in-out infinite;
+}
+
+.pulse-dot:nth-child(2) { animation-delay: 0.2s; }
+.pulse-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dot-pulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.valet-car-info {
+  margin: 0 22px 18px;
+  padding: 18px 20px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  display: flex; align-items: center; gap: 14px;
+  background: var(--surface-low);
+}
+
+.car-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  background: var(--surface-mid);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--fg-strong); flex-shrink: 0;
+}
+
+.car-info { flex: 1; }
+.car-make { font-size: 14px; font-weight: 500; color: var(--fg-strong); margin-bottom: 2px; }
+.car-meta { font-size: 11.5px; color: var(--fg-muted); }
+
+.valet-timeline {
+  margin: 0 22px 18px;
+  padding: 0;
+}
+
+.timeline-step {
+  display: flex; gap: 14px; padding: 12px 0;
+  position: relative;
+}
+
+.timeline-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--surface-mid);
+  border: 2px solid var(--bg);
+  flex-shrink: 0;
+  margin-top: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+.timeline-step.done .timeline-dot {
+  background: var(--accent);
+}
+
+.timeline-step.active .timeline-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(184, 153, 104, 0.2);
+  animation: pulse-gold 2s infinite;
+}
+
+.timeline-step:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 16px;
+  bottom: -12px;
+  width: 2px;
+  background: var(--surface-mid);
+}
+
+.timeline-step.done:not(:last-child)::before {
+  background: var(--accent);
+}
+
+.timeline-content { flex: 1; }
+.timeline-label {
+  font-size: 13.5px;
+  color: var(--fg-strong);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+
+.timeline-step:not(.done):not(.active) .timeline-label { color: var(--fg-muted); }
+
+.timeline-time {
+  font-size: 11px;
+  color: var(--fg-muted);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+}
+
+.valet-confirmation {
+  margin: 12px 22px 16px;
+  padding: 22px 22px 20px;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  text-align: center;
+  display: none;
+  flex-shrink: 0;
+}
+
+.valet-confirmation.show { display: block; animation: fade-in 0.5s ease-out; }
+
+.valet-confirm-icon {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--inverse-bg);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px;
+}
+
+.valet-confirm-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px;
+  font-weight: 300;
+  color: var(--fg-strong);
+  margin-bottom: 4px;
+}
+
+.valet-confirm-title em { font-style: italic; color: var(--accent); }
+
+.valet-confirm-sub {
+  font-size: 14px;
+  color: var(--fg-muted);
+  margin-bottom: 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+
+/* ============================================================
+   GUEST QR
+   ============================================================ */
+.guest-form {
+  padding: 0 22px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.field-group { display: flex; flex-direction: column; gap: 8px; }
+
+.field-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+
+.text-input {
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 15px;
+  color: var(--fg-strong);
+  font-family: 'Inter Tight', sans-serif;
+  outline: none;
+  transition: all 0.3s ease;
+  width: 100%;
+}
+
+.text-input:focus {
+  border-color: var(--accent);
+  background: var(--surface-mid);
+}
+
+.text-input::placeholder { color: var(--fg-faint); }
+
+.field-pair { display: flex; gap: 10px; }
+.field-pair > * { flex: 1; }
+
+/* Guest passes list */
+.passes-list {
+  padding: 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.pass-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  transition: all 0.3s ease;
+  text-align: left;
+  width: 100%;
+  color: var(--fg);
+}
+
+.pass-card:hover {
+  background: var(--surface-mid);
+  border-color: var(--hairline-strong);
+}
+
+.pass-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--surface-mid);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--accent);
+  border: 1px solid var(--hairline);
+}
+
+.pass-body { flex: 1; min-width: 0; }
+.pass-name {
+  font-size: 14px;
+  color: var(--fg-strong);
+  font-weight: 500;
+  margin-bottom: 2px;
+  letter-spacing: -0.005em;
+}
+.pass-when {
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+.pass-when em {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--accent);
+  font-size: 12.5px;
+}
+
+.pass-status {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  font-weight: 500;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.pass-status.active::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse-gold 2.4s infinite;
+}
+.pass-status.used {
+  color: var(--fg-muted);
+  letter-spacing: 0.12em;
+}
+
+.guest-actions-after {
+  display: flex;
+  gap: 10px;
+  padding: 0 22px;
+  margin-top: 16px;
+}
+
+.guest-action-secondary {
+  flex: 1;
+  padding: 14px;
+  background: transparent;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 12px;
+  color: var(--fg);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.guest-action-secondary:hover {
+  background: var(--surface-mid);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.qr-result {
+  margin: 12px 22px 16px;
+  padding: 26px 22px 22px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-radius: 22px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  display: none;
+  flex-shrink: 0;
+}
+
+.qr-result.show { display: block; animation: fade-in 0.5s ease-out; }
+
+.qr-result::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.5;
+}
+
+.qr-eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+.qr-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 300;
+  margin-bottom: 18px;
+  color: var(--inverse-fg);
+}
+
+.qr-name em { font-style: italic; color: var(--accent-on-inverse); }
+
+.qr-canvas-wrapper {
+  background: var(--bg);
+  padding: 18px;
+  border-radius: 14px;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.qr-canvas {
+  width: 160px; height: 160px;
+  display: block;
+}
+
+.qr-meta {
+  font-size: 11px;
+  color: var(--inverse-fg-muted);
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+}
+
+.qr-meta em {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--accent-on-inverse);
+  font-size: 12.5px;
+}
+
+.qr-actions { display: flex; gap: 10px; padding: 0 4px; }
+
+.qr-action {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(244, 237, 224, 0.1);
+  border: 1px solid rgba(244, 237, 224, 0.18);
+  color: var(--inverse-fg);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.qr-action:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--inverse-bg);
+}
+
+.qr-action.primary {
+  background: var(--bg);
+  color: var(--fg);
+  border-color: var(--bg);
+}
+
+.qr-action.primary:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent-on-inverse);
+  color: var(--inverse-bg);
+}
+
+/* ============================================================
+   PADEL
+   ============================================================ */
+.padel-days {
+  display: flex; gap: 8px;
+  padding: 0 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 22px;
+}
+.padel-days::-webkit-scrollbar { display: none; }
+
+.day-pill {
+  flex-shrink: 0;
+  min-width: 64px;
+  padding: 12px 14px;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  text-align: center;
+  transition: all 0.3s ease;
+  color: var(--fg);
+}
+
+.day-pill:hover {
+  background: var(--surface-mid);
+  border-color: var(--hairline-strong);
+}
+
+.day-pill.active {
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-color: var(--inverse-bg);
+}
+
+.day-name {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  margin-bottom: 4px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.day-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.padel-court-tabs {
+  display: flex; gap: 8px;
+  padding: 0 22px;
+  margin-bottom: 16px;
+}
+
+.court-tab {
+  flex: 1;
+  padding: 11px;
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  transition: all 0.3s ease;
+}
+
+.court-tab.active {
+  background: var(--surface-mid);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.padel-slots {
+  padding: 0 22px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.slot {
+  padding: 14px 4px;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  text-align: center;
+  transition: all 0.3s ease;
+  color: var(--fg-strong);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.slot:hover:not(.taken):not(.selected) {
+  background: var(--surface-mid);
+  border-color: var(--hairline-strong);
+}
+
+.slot.taken {
+  opacity: 0.3;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.slot.selected {
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-color: var(--inverse-bg);
+}
+
+.padel-confirm-bar {
+  margin: 8px 22px 16px;
+  padding: 16px 18px;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  display: flex; justify-content: space-between; align-items: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.padel-confirm-bar.show { opacity: 1; }
+
+.confirm-summary { font-size: 12.5px; color: var(--fg-strong); }
+.confirm-summary em {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.confirm-btn {
+  padding: 10px 18px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border: none;
+  border-radius: 100px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.confirm-btn:hover { background: var(--accent); color: var(--inverse-bg); }
+
+.padel-success {
+  margin: 16px 22px;
+  padding: 24px 22px 22px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-radius: 18px;
+  text-align: center;
+  display: none;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.padel-success.show { display: block; animation: fade-in 0.5s ease-out; }
+
+.padel-success::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.5;
+}
+
+.success-check {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--inverse-bg);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 12px;
+}
+
+.success-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 300;
+  margin-bottom: 4px;
+  color: var(--inverse-fg);
+}
+
+.success-title em { font-style: italic; color: var(--accent-on-inverse); }
+
+.success-detail {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--inverse-fg-muted);
+  margin-bottom: 4px;
+}
+
+.success-meta {
+  font-size: 11px;
+  color: var(--inverse-fg-muted);
+  letter-spacing: 0.04em;
+}
+
+/* ============================================================
+   FOOD
+   ============================================================ */
+.food-restaurant { padding: 0 22px 16px; }
+
+.restaurant-card {
+  padding: 16px 18px;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.restaurant-info { flex: 1; }
+.restaurant-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  color: var(--fg-strong);
+  margin-bottom: 2px;
+}
+
+.restaurant-meta {
+  font-size: 11px;
+  color: var(--fg-muted);
+}
+
+.restaurant-meta em {
+  color: var(--accent);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12.5px;
+  margin-left: 4px;
+}
+
+.restaurant-status {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  font-weight: 500;
+  display: flex; align-items: center; gap: 5px;
+}
+
+.restaurant-status::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.food-categories {
+  display: flex; gap: 6px;
+  padding: 0 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 8px;
+}
+.food-categories::-webkit-scrollbar { display: none; }
+
+.food-cat {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  background: transparent;
+  border: 1px solid var(--hairline);
+  border-radius: 100px;
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.3s ease;
+}
+
+.food-cat.active {
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-color: var(--inverse-bg);
+}
+
+.food-items { padding: 8px 22px 16px; }
+
+.food-item {
+  padding: 14px 0;
+  display: flex; gap: 12px; align-items: flex-start;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.food-item:last-child { border-bottom: none; }
+
+.food-info { flex: 1; }
+.food-name {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--fg-strong);
+  margin-bottom: 3px;
+  letter-spacing: -0.005em;
+}
+
+.food-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.food-add {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--surface-mid);
+  border: 1px solid var(--hairline);
+  color: var(--fg-strong);
+  font-size: 16px;
+  font-weight: 300;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.food-add:hover {
+  background: var(--accent);
+  color: var(--inverse-bg);
+  border-color: var(--accent);
+  transform: scale(1.05);
+}
+
+.food-add.added {
+  background: var(--accent);
+  color: var(--inverse-bg);
+  border-color: var(--accent);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.cart-fab {
+  position: absolute;
+  bottom: 20px; left: 22px; right: 22px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  padding: 16px 20px;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 18px 36px -12px rgba(26, 58, 50, 0.5);
+  transform: translateY(120%);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 10;
+  border: none;
+}
+
+.cart-fab.show { transform: translateY(0); }
+
+.cart-count-block { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+
+.cart-count {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--accent-on-inverse);
+}
+
+.cart-total {
+  font-size: 11px;
+  color: var(--inverse-fg-muted);
+  letter-spacing: 0.04em;
+}
+
+.cart-cta {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.food-success {
+  margin: 16px 22px;
+  padding: 26px 22px 22px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-radius: 18px;
+  text-align: center;
+  display: none;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.food-success.show { display: block; animation: fade-in 0.5s ease-out; }
+
+.food-success::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.5;
+}
+
+.food-success-eta {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 44px;
+  line-height: 1;
+  margin: 12px 0 4px;
+  letter-spacing: -0.02em;
+  color: var(--inverse-fg);
+}
+
+.food-success-eta-unit {
+  font-size: 18px;
+  color: var(--accent-on-inverse);
+  font-style: italic;
+  margin-left: 4px;
+}
+
+.food-success-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--inverse-fg-muted);
+  margin-bottom: 16px;
+}
+
+.order-list {
+  padding: 12px 0 4px;
+  border-top: 1px solid var(--inverse-hairline);
+  text-align: left;
+  margin-top: 4px;
+}
+
+.order-line {
+  display: flex; justify-content: space-between;
+  font-size: 12px;
+  color: var(--inverse-fg-muted);
+  padding: 4px 0;
+}
+
+.order-line em {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--accent-on-inverse);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hint {
+  position: fixed;
+  bottom: 24px; left: 50%;
+  transform: translateX(-50%);
+  color: rgba(212, 196, 168, 0.6);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  pointer-events: none;
+  background: rgba(28, 24, 21, 0.85);
+  padding: 8px 16px;
+  border-radius: 100px;
+  border: 1px solid rgba(184, 153, 104, 0.2);
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 600px) {
+  .hint { display: none; }
+}
+
+/* ============================================================
+   CHARGES DETAIL
+   ============================================================ */
+.charges-summary {
+  margin: 8px 22px 22px;
+  padding: 22px 22px 18px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-radius: 18px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.charges-summary::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.5;
+}
+.charges-total-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--accent);
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+.charges-total {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 44px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--inverse-fg);
+  margin-bottom: 8px;
+}
+.charges-total .currency {
+  font-size: 16px;
+  color: var(--accent-on-inverse);
+  margin-right: 5px;
+  vertical-align: top;
+  position: relative; top: 7px;
+  font-style: italic;
+}
+.charges-total .cents {
+  font-size: 18px;
+  color: var(--inverse-fg-faint);
+}
+.charges-period {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--inverse-fg-muted);
+}
+
+.charges-group { padding: 0 22px; margin-bottom: 18px; }
+
+.charges-group-header {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 14px 0 10px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 6px;
+}
+
+.charges-group-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+
+.charges-group-sum {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.charge-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--surface-mid);
+}
+.charge-row:last-child { border-bottom: none; }
+
+.charge-info { flex: 1; }
+.charge-title {
+  font-size: 13.5px;
+  color: var(--fg-strong);
+  font-weight: 500;
+  margin-bottom: 2px;
+  letter-spacing: -0.005em;
+}
+.charge-date {
+  font-size: 11px;
+  color: var(--fg-muted);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+}
+.charge-amount {
+  font-size: 13.5px;
+  color: var(--fg-strong);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+/* ============================================================
+   MANTENIMIENTO
+   ============================================================ */
+.mant-form {
+  padding: 0 22px 16px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+
+.mant-categories {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mant-cat-btn {
+  padding: 14px 12px;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  color: var(--fg-strong);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.mant-cat-btn:hover {
+  background: var(--surface-mid);
+  border-color: var(--hairline-strong);
+}
+
+.mant-cat-btn.active {
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-color: var(--inverse-bg);
+}
+
+.mant-textarea {
+  width: 100%;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 14px;
+  color: var(--fg-strong);
+  font-family: 'Inter Tight', sans-serif;
+  outline: none;
+  transition: all 0.3s ease;
+  min-height: 80px;
+  resize: none;
+}
+
+.mant-textarea:focus {
+  border-color: var(--accent);
+  background: var(--surface-mid);
+}
+
+.mant-textarea::placeholder {
+  color: var(--fg-faint);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+}
+
+.photo-row {
+  display: flex; gap: 10px;
+}
+
+.photo-slot {
+  flex: 1;
+  aspect-ratio: 1;
+  background: var(--surface-low);
+  border: 1.5px dashed var(--hairline-strong);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--fg-muted);
+  font-size: 11px;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  flex-direction: column;
+  gap: 6px;
+  transition: all 0.3s ease;
+}
+
+.photo-slot:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mant-success {
+  margin: 16px 22px;
+  padding: 24px 22px 22px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-radius: 18px;
+  text-align: center;
+  display: none;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.mant-success.show { display: block; animation: fade-in 0.5s ease-out; }
+
+.mant-success::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.5;
+}
+
+/* ============================================================
+   STUB SCREEN — for Spa, Shuttle, Paquete
+   ============================================================ */
+.stub-card {
+  margin: 12px 22px 18px;
+  padding: 32px 24px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.stub-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.5;
+}
+
+.stub-card::after {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(184, 153, 104, 0.12) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.stub-icon {
+  width: 56px; height: 56px;
+  border-radius: 16px;
+  background: rgba(244, 237, 224, 0.1);
+  border: 1px solid rgba(244, 237, 224, 0.18);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 18px;
+  position: relative;
+}
+
+.stub-eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-weight: 500;
+  position: relative;
+}
+
+.stub-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+  color: var(--inverse-fg);
+  position: relative;
+}
+
+.stub-title em { font-style: italic; color: var(--accent-on-inverse); }
+
+.stub-body {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: var(--inverse-fg-muted);
+  line-height: 1.5;
+  margin-bottom: 4px;
+  position: relative;
+}
+
+.stub-list {
+  padding: 0 22px 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.stub-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  text-align: left;
+  width: 100%;
+  color: var(--fg);
+}
+
+.stub-row:hover {
+  background: var(--surface-mid);
+  border-color: var(--hairline-strong);
+}
+
+.stub-row-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--surface-mid);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--fg-strong);
+  flex-shrink: 0;
+}
+
+.stub-row-body { flex: 1; min-width: 0; }
+.stub-row-title {
+  font-size: 13.5px;
+  color: var(--fg-strong);
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+.stub-row-meta {
+  font-size: 11.5px;
+  color: var(--fg-muted);
+}
+.stub-row-meta em {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--accent);
+  font-size: 12.5px;
+}
+.stub-row-action {
+  font-size: 10px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   BEACH CLUB MARKETPLACE
+   ============================================================ */
+.beach-featured {
+  margin: 4px 22px 24px;
+  padding: 0;
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  aspect-ratio: 16 / 9;
+  background:
+    linear-gradient(170deg,
+      #2d5f6e 0%,
+      #4a8aa0 35%,
+      #d4c4a8 78%,
+      #ebe1cf 100%);
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: left;
+  border: none;
+  width: calc(100% - 44px);
+}
+
+.beach-featured:hover { transform: translateY(-2px); }
+
+.beach-featured::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 70% 20%, rgba(255, 255, 255, 0.12) 0%, transparent 60%),
+    linear-gradient(to top, rgba(14, 37, 32, 0.65) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.beach-featured::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cg opacity='0.18'%3E%3Cpath d='M0 220 Q 100 200 200 215 T 400 218 L 400 280 L 0 280 Z' fill='%23f4ede0'/%3E%3Cpath d='M0 240 Q 80 220 160 235 T 320 240 T 400 235 L 400 280 L 0 280 Z' fill='%23ebe1cf'/%3E%3Ccircle cx='320' cy='75' r='28' fill='%23f4ede0' opacity='0.5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+}
+
+.beach-featured-content {
+  position: relative;
+  z-index: 2;
+  padding: 22px 22px 20px;
+}
+
+.beach-featured-eyebrow {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-weight: 500;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+}
+
+.beach-featured-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 28px;
+  line-height: 1.05;
+  color: var(--cream);
+  letter-spacing: -0.015em;
+  margin-bottom: 10px;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
+}
+
+.beach-featured-title em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.beach-featured-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  color: rgba(244, 237, 224, 0.85);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+.beach-featured-meta em {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.beach-section {
+  padding: 6px 22px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-shrink: 0;
+}
+
+.beach-section-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+
+.beach-section-link {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--accent);
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.beach-row {
+  display: flex;
+  gap: 10px;
+  padding: 0 22px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-bottom: 18px;
+  flex-shrink: 0;
+}
+
+.beach-row::-webkit-scrollbar { display: none; }
+
+.exp-card {
+  flex-shrink: 0;
+  width: 148px;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  overflow: hidden;
+  text-align: left;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  color: var(--fg);
+  padding: 0;
+}
+
+.exp-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.exp-card-art {
+  height: 88px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cream);
+}
+
+.exp-art-sail   { background: linear-gradient(135deg, #1f4339 0%, #4a8aa0 100%); }
+.exp-art-kite   { background: linear-gradient(135deg, #4a8aa0 0%, #d4c4a8 100%); }
+.exp-art-kayak  { background: linear-gradient(135deg, #2d5f6e 0%, #6b8e7f 100%); }
+.exp-art-jet    { background: linear-gradient(135deg, #1a3a32 0%, #4a8aa0 100%); }
+.exp-art-boat   { background: linear-gradient(135deg, #2d5f6e 0%, #1a3a32 100%); }
+
+.exp-art-mangrove { background: linear-gradient(135deg, #1a3a32 0%, #6b8e7f 100%); }
+.exp-art-cenote   { background: linear-gradient(135deg, #2d5f6e 0%, #0e2520 100%); }
+.exp-art-flamingo { background: linear-gradient(135deg, #c89a8a 0%, #d4a89a 100%); }
+.exp-art-ruins    { background: linear-gradient(135deg, #b89968 0%, #8a7152 100%); }
+.exp-art-dive     { background: linear-gradient(135deg, #0e2520 0%, #2d5f6e 100%); }
+.exp-art-horse    { background: linear-gradient(135deg, #8a7152 0%, #a8927a 100%); }
+.exp-art-buggy    { background: linear-gradient(135deg, #b89968 0%, #6b8e7f 100%); }
+
+.exp-art-event  { background: linear-gradient(135deg, #1a3a32 0%, #b89968 100%); }
+.exp-art-marina { background: linear-gradient(135deg, #4a8aa0 0%, #1a3a32 100%); }
+
+.exp-card-art svg {
+  position: relative;
+  z-index: 2;
+  opacity: 0.85;
+}
+
+.exp-card-body {
+  padding: 12px 14px 14px;
+}
+
+.exp-card-name {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--fg-strong);
+  margin-bottom: 3px;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+}
+
+.exp-card-partner {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--fg-muted);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.exp-card-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.beach-footer-note {
+  margin: 8px 22px 0;
+  padding: 14px 16px;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  font-size: 11px;
+  color: var(--fg-muted);
+  line-height: 1.5;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.beach-footer-note em {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--accent);
+  font-size: 12.5px;
+}
+
+/* ============================================================
+   EXPERIENCE DETAIL
+   ============================================================ */
+.exp-hero {
+  margin: 4px 22px 22px;
+  padding: 28px 24px 24px;
+  border-radius: 22px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  color: var(--cream);
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.exp-hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(14, 37, 32, 0.55) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.exp-hero::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.5;
+}
+
+.exp-hero-icon {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: rgba(244, 237, 224, 0.12);
+  border: 1px solid rgba(244, 237, 224, 0.18);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent);
+  z-index: 2;
+}
+
+.exp-hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.exp-hero-eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-weight: 500;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+}
+
+.exp-hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  margin-bottom: 8px;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.2);
+}
+
+.exp-hero-title em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.exp-hero-partner {
+  font-size: 11.5px;
+  color: rgba(244, 237, 224, 0.85);
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+.exp-hero-partner em {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.exp-description {
+  padding: 0 28px 22px;
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--fg-muted);
+  flex-shrink: 0;
+}
+
+.exp-includes {
+  padding: 0 22px 18px;
+  flex-shrink: 0;
+}
+
+.exp-includes-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--fg-muted);
+  font-weight: 500;
+  padding: 0 6px 12px;
+}
+
+.exp-includes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.exp-includes-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+  font-size: 13px;
+  color: var(--fg-strong);
+  border-bottom: 1px solid var(--surface-mid);
+}
+
+.exp-includes-item:last-child { border-bottom: none; }
+
+.exp-includes-check {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--surface-mid);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.exp-duration-block {
+  padding: 0 22px 22px;
+  flex-shrink: 0;
+}
+
+.exp-duration-options {
+  display: flex;
+  gap: 8px;
+}
+
+.exp-duration-opt {
+  flex: 1;
+  padding: 14px 10px;
+  background: var(--surface-low);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  text-align: center;
+  transition: all 0.3s ease;
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.exp-duration-opt:hover {
+  background: var(--surface-mid);
+  border-color: var(--hairline-strong);
+}
+
+.exp-duration-opt.active {
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-color: var(--inverse-bg);
+}
+
+.exp-duration-time {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.exp-duration-price {
+  font-size: 11px;
+  color: var(--fg-muted);
+  letter-spacing: 0.02em;
+}
+
+.exp-duration-opt.active .exp-duration-price {
+  color: var(--accent);
+}
+
+/* Reuse padel-day-pill / slot patterns for date+time */
+.exp-section-label {
+  padding: 0 22px 12px;
+  flex-shrink: 0;
+}
+
+.exp-section-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--fg-muted);
+  font-weight: 500;
+  padding: 0 6px;
+}
+
+.exp-cta-bar {
+  padding: 0 22px;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+
+.exp-cta-button {
+  width: 100%;
+  padding: 18px 22px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border: none;
+  border-radius: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  font-family: inherit;
+}
+
+.exp-cta-button:hover { transform: translateY(-1px); }
+
+.exp-cta-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.exp-cta-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.exp-cta-label {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.exp-cta-summary {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 17px;
+  color: var(--inverse-fg);
+}
+
+.exp-cta-total {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+}
+
+.exp-cta-total .currency {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-right: 4px;
+  font-style: italic;
+}
+
+.exp-success {
+  margin: 16px 22px;
+  padding: 26px 22px 22px;
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-radius: 18px;
+  text-align: center;
+  display: none;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.exp-success.show { display: block; animation: fade-in 0.5s ease-out; }
+
+.exp-success::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.5;
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast {
+  position: absolute;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-30px);
+  background: var(--inverse-bg);
+  color: var(--inverse-fg);
+  padding: 12px 20px;
+  border-radius: 100px;
+  font-size: 12.5px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 200;
+  box-shadow: 0 12px 32px -8px rgba(26, 58, 50, 0.4);
+  border: 1px solid var(--accent);
+  max-width: 320px;
+  text-align: center;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast em {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  color: var(--accent);
+  font-size: 13.5px;
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+
+    <!-- HOME -->
+    <div class="screen active" data-screen="home">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <div style="width: 38px;"></div>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="home-greeting">
+        <div class="eyebrow">Buenas tardes</div>
+        <div class="home-greeting-row">
+          <div class="greeting-name">Hola, <em>Joe</em></div>
+          <div class="unit-num">B1 — 1402</div>
+        </div>
+      </div>
+
+      <!-- HERO BALANCE -->
+      <div class="hero-balance" id="hero-balance">
+        <button class="hero-toggle" onclick="toggleBalance(event)" aria-label="Colapsar saldo">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="hero-eyebrow">Tu cuenta · ciclo actual</div>
+        <div class="hero-amount">
+          <span><span class="currency">MXN</span><span id="tab-amount-display">3,840</span><span class="cents">.00</span></span>
+          <span class="hero-amount-inline-period">noviembre</span>
+        </div>
+        <div class="hero-period">del 1 al 26 de noviembre</div>
+        <div class="hero-meta">
+          <div class="hero-meta-left">7 cargos · 2 pádel, 1 spa, 4 valet</div>
+          <button class="hero-meta-right" onclick="goTo('charges')">Ver detalle →</button>
+        </div>
+      </div>
+
+      <!-- ACTIVE -->
+      <div class="section-label">
+        <div class="section-title">En curso</div>
+        <div class="section-count">tres pendientes</div>
+      </div>
+
+      <div class="active-list">
+        <button class="active-item" id="home-valet-item" onclick="goTo('valet')">
+          <div class="item-status live" id="home-valet-status"></div>
+          <div class="item-body">
+            <div class="item-title" id="home-valet-title">Valet — trayendo tu auto</div>
+            <div class="item-meta">Tesla Model Y · <em id="home-valet-eta">llega en 4 min</em></div>
+          </div>
+          <div class="item-action">Seguir</div>
+        </button>
+        <button class="active-item" onclick="goTo('padel')">
+          <div class="item-status confirmed"></div>
+          <div class="item-body">
+            <div class="item-title">Pádel cancha 2 — confirmado</div>
+            <div class="item-meta">Mañana · <em>7:30 — 9:00 am</em></div>
+          </div>
+          <div class="item-action">Editar</div>
+        </button>
+        <button class="active-item" onclick="goTo('mant', 'status')">
+          <div class="item-status pending"></div>
+          <div class="item-body">
+            <div class="item-title">Mantenimiento — foco baño</div>
+            <div class="item-meta">Hoy · <em>asignando técnico</em></div>
+          </div>
+          <div class="item-action">Ver</div>
+        </button>
+      </div>
+
+      <!-- BEACH CLUB TEASER -->
+      <button class="home-beach-teaser" onclick="goTo('beach')">
+        <div class="home-beach-teaser-art">
+          <svg width="40" height="40" viewBox="0 0 44 44" fill="none">
+            <path d="M22 8 L22 30" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M22 10 L33 28 L22 28 Z" fill="currentColor" opacity="0.9"/>
+            <path d="M22 14 L14 26 L22 26 Z" fill="currentColor" opacity="0.6"/>
+            <path d="M8 32 Q 16 30 24 32 T 38 32" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+        <div class="home-beach-teaser-body">
+          <div class="home-beach-teaser-eyebrow">Hoy en el Beach Club</div>
+          <div class="home-beach-teaser-title">Clase de kite con <em>Yuckite</em></div>
+          <div class="home-beach-teaser-meta">Sábado · 9 — 11 am · 4 cupos</div>
+        </div>
+        <div class="home-beach-teaser-arrow">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M5 3L9 7L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </button>
+
+      <!-- PEDIR ALGO -->
+      <div class="request-block">
+        <button class="request-button" onclick="goTo('pedir')">
+          <div class="request-text">
+            <span class="request-label">Pedir algo</span>
+            <span class="request-cta">¿Qué necesitas?</span>
+          </div>
+          <span class="request-arrow">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- NOTICE -->
+      <div class="notice" id="package-notice">
+        <div class="notice-icon">
+          <svg viewBox="0 0 16 16" fill="none">
+            <path d="M3 6L8 3.5L13 6V11L8 13.5L3 11V6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M3 6L8 8.5L13 6M8 8.5V13.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="notice-eyebrow">Recepción · 2:14 pm</div>
+          <div class="notice-text">Tienes un paquete de <em>Amazon</em> esperando en el lobby.</div>
+          <div class="notice-actions">
+            <button class="notice-action" onclick="handlePackage('subir')">Subir a la unidad</button>
+            <button class="notice-action secondary" onclick="handlePackage('despues')">Recoger después</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-mark">
+        <div class="infinity">∞</div>
+        <div class="footer-tag">Infiniti · Concierge</div>
+      </div>
+    </div>
+
+    <!-- PEDIR ALGO -->
+    <div class="screen" data-screen="pedir">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="goTo('home')" aria-label="Volver">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 11L5 7L9 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="heading-block">
+        <div class="heading-eyebrow">Pedir algo</div>
+        <div class="heading">¿En qué te<br/><em>podemos ayudar?</em></div>
+      </div>
+
+      <div class="input-block">
+        <div class="input-shell">
+          <div class="input-row">
+            <input type="text" id="pedir-input" class="input-field" value="trae mi auto" />
+            <button class="input-arrow" onclick="parseInput()" aria-label="Enviar">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M3.75 9H14.25M14.25 9L9.75 4.5M14.25 9L9.75 13.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="input-helper">
+            Prueba con <em>"trae mi auto"</em>, <em>"reserva pádel"</em>, <em>"ordena comida"</em>, o <em>"mi prima viene el viernes"</em>.
+          </div>
+          <div id="pedir-feedback" class="input-feedback"></div>
+        </div>
+      </div>
+
+      <div class="section-divider">
+        <div class="divider-label">O elige una opción</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="grid">
+        <button class="tile" onclick="goTo('valet')">
+          <div class="tile-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M3 13L4.5 8.5C4.7 7.8 5.3 7.3 6 7.3H14C14.7 7.3 15.3 7.8 15.5 8.5L17 13M3 13V16C3 16.6 3.4 17 4 17H5C5.6 17 6 16.6 6 16V15M3 13H17M17 13V16C17 16.6 16.6 17 16 17H15C14.4 17 14 16.6 14 16V15M5.5 11H14.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="tile-title">Valet</div>
+          <div class="tile-sub">trae tu auto</div>
+        </button>
+        <button class="tile" onclick="goTo('food')">
+          <div class="tile-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M5 4V11C5 13 7 15 10 15C13 15 15 13 15 11V4M5 4H15M10 15V17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="tile-title">Restaurante</div>
+          <div class="tile-sub">mesa o a tu unidad</div>
+        </button>
+        <button class="tile" onclick="goTo('padel')">
+          <div class="tile-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <rect x="3" y="3" width="14" height="14" rx="1" stroke="currentColor" stroke-width="1.4"/>
+              <line x1="3" y1="10" x2="17" y2="10" stroke="currentColor" stroke-width="1.4"/>
+              <line x1="10" y1="3" x2="10" y2="17" stroke="currentColor" stroke-width="1.4"/>
+              <circle cx="10" cy="10" r="1.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="tile-title">Pádel</div>
+          <div class="tile-sub">reservar cancha</div>
+        </button>
+        <button class="tile" onclick="goTo('guest')">
+          <div class="tile-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="7" r="3" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M3 17C3 13.7 6.1 11 10 11C13.9 11 17 13.7 17 17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="tile-title">Invitado</div>
+          <div class="tile-sub">pase con QR</div>
+        </button>
+        <button class="tile" onclick="goTo('spa')">
+          <div class="tile-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M10 3C7 5 5.5 7.5 5.5 10C5.5 12.5 7.5 14.5 10 14.5C12.5 14.5 14.5 12.5 14.5 10C14.5 7.5 13 5 10 3Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5 17H15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="tile-title">Spa</div>
+          <div class="tile-sub">bienestar</div>
+        </button>
+        <button class="tile" onclick="goTo('beach')">
+          <div class="tile-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M2 14C3.5 13 5 13 6.5 14C8 15 9.5 15 11 14C12.5 13 14 13 15.5 14C17 15 18 15 18 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="14" cy="6" r="2.5" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M14 8.5V11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="tile-title">Beach Club</div>
+          <div class="tile-sub">vela, kite, tours</div>
+        </button>
+        <button class="tile" onclick="goTo('mant')">
+          <div class="tile-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M14 5L4 5C3.4 5 3 5.4 3 6V14C3 14.6 3.4 15 4 15H14L17 12V8L14 5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <circle cx="7" cy="10" r="1.5" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div class="tile-title">Mantenimiento</div>
+          <div class="tile-sub">en tu unidad</div>
+        </button>
+        <button class="tile" onclick="goTo('paquete')">
+          <div class="tile-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M3 7L10 4L17 7V13L10 16L3 13V7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M3 7L10 10L17 7M10 10V16" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="tile-title">Paquete</div>
+          <div class="tile-sub">en recepción</div>
+          <div class="tile-status">1 esperando</div>
+        </button>
+      </div>
+
+      <div class="footer-mark">
+        <div class="infinity">∞</div>
+        <div class="footer-tag">Toca una opción · o descríbelo</div>
+      </div>
+    </div>
+
+    <!-- VALET -->
+    <div class="screen" data-screen="valet">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="goTo('home')" aria-label="Volver">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 11L5 7L9 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="heading-block">
+        <div class="heading-eyebrow">Valet</div>
+        <div class="heading">Trayendo<br/><em>tu auto</em></div>
+      </div>
+
+      <div class="valet-hero">
+        <div class="valet-status-label">En camino</div>
+        <div class="valet-eta"><span id="valet-min">4</span><span class="valet-eta-unit">min</span></div>
+        <div class="valet-eta-sub" id="valet-eta-sub">llegando a la entrada principal</div>
+        <div class="valet-pulse">
+          <div class="pulse-dot"></div>
+          <div class="pulse-dot"></div>
+          <div class="pulse-dot"></div>
+        </div>
+      </div>
+
+      <div class="valet-car-info">
+        <div class="car-icon">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M3 14L4.5 9.5C4.7 8.8 5.3 8.3 6 8.3H16C16.7 8.3 17.3 8.8 17.5 9.5L19 14M3 14V17C3 17.6 3.4 18 4 18H5C5.6 18 6 17.6 6 17V16M3 14H19M19 14V17C19 17.6 18.6 18 18 18H17C16.4 18 16 17.6 16 17V16M5.5 12H16.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="car-info">
+          <div class="car-make">Tesla Model Y · Blanco perla</div>
+          <div class="car-meta">YUC-2410 · Cajón B-118</div>
+        </div>
+      </div>
+
+      <div class="valet-timeline">
+        <div class="timeline-step done">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-label">Solicitud recibida</div>
+            <div class="timeline-time">2:36 pm</div>
+          </div>
+        </div>
+        <div class="timeline-step done">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-label">Valet asignado · Carlos M.</div>
+            <div class="timeline-time">2:37 pm</div>
+          </div>
+        </div>
+        <div class="timeline-step active" id="step-3">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-label">Trayendo el auto</div>
+            <div class="timeline-time">en progreso</div>
+          </div>
+        </div>
+        <div class="timeline-step" id="step-4">
+          <div class="timeline-dot"></div>
+          <div class="timeline-content">
+            <div class="timeline-label">Listo en lobby</div>
+            <div class="timeline-time">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="valet-confirmation" id="valet-done">
+        <div class="valet-confirm-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M7 14L12 19L21 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="valet-confirm-title">Tu auto está <em>listo</em></div>
+        <div class="valet-confirm-sub">Carlos te espera en la entrada principal</div>
+      </div>
+
+      <div class="footer-mark">
+        <div class="infinity">∞</div>
+        <div class="footer-tag" id="valet-footer">En vivo · actualizando</div>
+      </div>
+    </div>
+
+    <!-- GUEST -->
+    <div class="screen" data-screen="guest">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="goTo('home')" aria-label="Volver">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 11L5 7L9 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="heading-block">
+        <div class="heading-eyebrow">Invitados</div>
+        <div class="heading" id="guest-heading">Tus pases<br/><em>activos</em></div>
+      </div>
+
+      <!-- Pases list -->
+      <div class="passes-list" id="passes-list">
+        <button class="pass-card" onclick="showExistingPass('Sofía Reyes', 'Vie 6 pm — Dom 11 pm')">
+          <div class="pass-avatar">S</div>
+          <div class="pass-body">
+            <div class="pass-name">Sofía Reyes</div>
+            <div class="pass-when">Viernes · <em>6:00 pm — domingo 11 pm</em></div>
+          </div>
+          <div class="pass-status active">Activo</div>
+        </button>
+        <button class="pass-card" onclick="showExistingPass('Diego Salinas', 'Vie 7 pm — Sáb 2 am')">
+          <div class="pass-avatar">D</div>
+          <div class="pass-body">
+            <div class="pass-name">Diego Salinas</div>
+            <div class="pass-when">Viernes · <em>7:00 pm — sábado 2 am</em></div>
+          </div>
+          <div class="pass-status active">Activo</div>
+        </button>
+        <button class="pass-card" onclick="showToast('Carlos ya entró el sábado pasado · <em>pase usado</em>')">
+          <div class="pass-avatar">C</div>
+          <div class="pass-body">
+            <div class="pass-name">Carlos Méndez</div>
+            <div class="pass-when">Sábado pasado · <em>visitó a las 8 pm</em></div>
+          </div>
+          <div class="pass-status used">Usado</div>
+        </button>
+      </div>
+
+      <!-- Create new pass button (visible by default) -->
+      <div class="request-block" id="guest-create-block">
+        <button class="request-button" onclick="showGuestForm()">
+          <div class="request-text">
+            <span class="request-label">Crear pase</span>
+            <span class="request-cta">Nuevo invitado</span>
+          </div>
+          <span class="request-arrow">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- Form (hidden by default) -->
+      <div class="guest-form" id="guest-form" style="display: none;">
+        <div class="field-group">
+          <label class="field-label">Nombre del invitado</label>
+          <input class="text-input" id="guest-name" type="text" placeholder="Sofía Reyes" value="" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Llegada</label>
+          <div class="field-pair">
+            <input class="text-input" type="text" value="Viernes" />
+            <input class="text-input" type="text" value="6:00 pm" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Válido hasta</label>
+          <input class="text-input" type="text" value="Domingo · 11:00 pm" />
+        </div>
+        <button class="request-button" onclick="generateGuestPass()" style="margin-top: 8px;">
+          <div class="request-text">
+            <span class="request-label">Generar pase</span>
+            <span class="request-cta">Crear código QR</span>
+          </div>
+          <span class="request-arrow">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="qr-result" id="qr-result">
+        <div class="qr-eyebrow">Pase activo</div>
+        <div class="qr-name">Para <em id="qr-name-display">Sofía Reyes</em></div>
+        <div class="qr-canvas-wrapper">
+          <canvas id="qr-canvas" class="qr-canvas" width="160" height="160"></canvas>
+        </div>
+        <div class="qr-meta" id="qr-meta-display">Viernes 6:00 pm — Domingo 11:00 pm · <em>B1 — 1402</em></div>
+        <div class="qr-actions">
+          <button class="qr-action primary" onclick="shareQR('whatsapp')">Enviar por WhatsApp</button>
+          <button class="qr-action" onclick="shareQR('other')">Compartir</button>
+        </div>
+      </div>
+
+      <!-- Post-success: create another or done -->
+      <div class="guest-actions-after" id="guest-actions-after" style="display: none;">
+        <button class="guest-action-secondary" onclick="showGuestForm()">Crear otro pase</button>
+        <button class="guest-action-secondary" onclick="finishGuest()">Listo</button>
+      </div>
+
+      <div class="footer-mark">
+        <div class="infinity">∞</div>
+        <div class="footer-tag">Seguridad lo verifica en la entrada</div>
+      </div>
+    </div>
+
+    <!-- PADEL -->
+    <div class="screen" data-screen="padel">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="goTo('home')" aria-label="Volver">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 11L5 7L9 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="heading-block">
+        <div class="heading-eyebrow">Pádel</div>
+        <div class="heading">Reservar<br/><em>una cancha</em></div>
+      </div>
+
+      <div class="padel-days" id="padel-days"></div>
+
+      <div class="padel-court-tabs">
+        <button class="court-tab active" onclick="selectCourt(this, 1)">Cancha 1</button>
+        <button class="court-tab" onclick="selectCourt(this, 2)">Cancha 2</button>
+        <button class="court-tab" onclick="selectCourt(this, 3)">Cancha 3</button>
+      </div>
+
+      <div class="padel-slots" id="padel-slots"></div>
+
+      <div class="padel-confirm-bar" id="padel-confirm-bar">
+        <div class="confirm-summary" id="confirm-summary">
+          Cancha 1 · <em>Sábado · 7:30 am</em>
+        </div>
+        <button class="confirm-btn" onclick="confirmPadel()">Reservar</button>
+      </div>
+
+      <div class="padel-success" id="padel-success">
+        <div class="success-check">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+            <path d="M6 13L11 18L20 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="success-title">Reservado · <em id="padel-success-court">Cancha 1</em></div>
+        <div class="success-detail" id="padel-success-detail">Sábado · 7:30 — 9:00 am</div>
+        <div class="success-meta">Confirmación enviada · B1-1402</div>
+      </div>
+
+      <div class="footer-mark">
+        <div class="infinity">∞</div>
+        <div class="footer-tag">Cancela hasta 2 horas antes sin costo</div>
+      </div>
+    </div>
+
+    <!-- FOOD -->
+    <div class="screen" data-screen="food">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="goTo('home')" aria-label="Volver">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 11L5 7L9 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="heading-block">
+        <div class="heading-eyebrow">Restaurante</div>
+        <div class="heading">Maran<br/><em>en tu mesa</em></div>
+      </div>
+
+      <div class="food-restaurant">
+        <div class="restaurant-card">
+          <div class="restaurant-info">
+            <div class="restaurant-name">Maran</div>
+            <div class="restaurant-meta">Casa Club · entrega en <em>B1-1402</em></div>
+          </div>
+          <div class="restaurant-status">Abierto</div>
+        </div>
+      </div>
+
+      <div class="food-categories" id="food-categories"></div>
+
+      <div class="food-items" id="food-items"></div>
+
+      <div id="food-success" class="food-success">
+        <div class="qr-eyebrow">Pedido confirmado</div>
+        <div class="food-success-eta"><span id="food-eta">22</span><span class="food-success-eta-unit">min</span></div>
+        <div class="food-success-sub">a tu puerta</div>
+        <div class="order-list" id="order-list"></div>
+      </div>
+
+      <button class="cart-fab" id="cart-fab" onclick="checkoutFood()">
+        <div class="cart-count-block">
+          <span class="cart-count" id="cart-count">2 platos</span>
+          <span class="cart-total" id="cart-total">MXN 540</span>
+        </div>
+        <div class="cart-cta">Enviar a la cocina →</div>
+      </button>
+    </div>
+
+    <!-- CHARGES DETAIL -->
+    <div class="screen" data-screen="charges">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="goTo('home')" aria-label="Volver">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 11L5 7L9 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="heading-block">
+        <div class="heading-eyebrow">Tu cuenta</div>
+        <div class="heading">Detalle de<br/><em>cargos</em></div>
+      </div>
+
+      <div class="charges-summary">
+        <div class="charges-total-label">Total · ciclo actual</div>
+        <div class="charges-total"><span class="currency">MXN</span><span id="charges-total-amount">3,840</span><span class="cents">.00</span></div>
+        <div class="charges-period">del 1 al 26 de noviembre · se factura el 30</div>
+      </div>
+
+      <div class="charges-group">
+        <div class="charges-group-header">
+          <div class="charges-group-title">Pádel</div>
+          <div class="charges-group-sum">MXN 600</div>
+        </div>
+        <div class="charge-row">
+          <div class="charge-info">
+            <div class="charge-title">Cancha 2 · 1.5 h</div>
+            <div class="charge-date">Sáb 22 nov · 7:30 am</div>
+          </div>
+          <div class="charge-amount">MXN 300</div>
+        </div>
+        <div class="charge-row">
+          <div class="charge-info">
+            <div class="charge-title">Cancha 1 · 1.5 h</div>
+            <div class="charge-date">Sáb 8 nov · 8:00 am</div>
+          </div>
+          <div class="charge-amount">MXN 300</div>
+        </div>
+      </div>
+
+      <div class="charges-group">
+        <div class="charges-group-header">
+          <div class="charges-group-title">Spa</div>
+          <div class="charges-group-sum">MXN 1,200</div>
+        </div>
+        <div class="charge-row">
+          <div class="charge-info">
+            <div class="charge-title">Masaje sueco · 60 min</div>
+            <div class="charge-date">Vie 14 nov · 4:00 pm</div>
+          </div>
+          <div class="charge-amount">MXN 1,200</div>
+        </div>
+      </div>
+
+      <div class="charges-group">
+        <div class="charges-group-header">
+          <div class="charges-group-title">Valet</div>
+          <div class="charges-group-sum">MXN 240</div>
+        </div>
+        <div class="charge-row">
+          <div class="charge-info">
+            <div class="charge-title">Entrega · Tesla Model Y</div>
+            <div class="charge-date">Hoy · 2:38 pm</div>
+          </div>
+          <div class="charge-amount">MXN 60</div>
+        </div>
+        <div class="charge-row">
+          <div class="charge-info">
+            <div class="charge-title">Entrega · Tesla Model Y</div>
+            <div class="charge-date">Mar 18 nov · 7:15 pm</div>
+          </div>
+          <div class="charge-amount">MXN 60</div>
+        </div>
+        <div class="charge-row">
+          <div class="charge-info">
+            <div class="charge-title">Entrega · Tesla Model Y</div>
+            <div class="charge-date">Lun 10 nov · 9:42 am</div>
+          </div>
+          <div class="charge-amount">MXN 60</div>
+        </div>
+        <div class="charge-row">
+          <div class="charge-info">
+            <div class="charge-title">Entrega · Tesla Model Y</div>
+            <div class="charge-date">Sáb 8 nov · 11:20 am</div>
+          </div>
+          <div class="charge-amount">MXN 60</div>
+        </div>
+      </div>
+
+      <div class="charges-group">
+        <div class="charges-group-header">
+          <div class="charges-group-title">Restaurante Maran</div>
+          <div class="charges-group-sum">MXN 1,800</div>
+        </div>
+        <div class="charge-row">
+          <div class="charge-info">
+            <div class="charge-title">Cena · 2 personas</div>
+            <div class="charge-date">Sáb 22 nov · 8:30 pm</div>
+          </div>
+          <div class="charge-amount">MXN 1,150</div>
+        </div>
+        <div class="charge-row">
+          <div class="charge-info">
+            <div class="charge-title">Almuerzo · entrega a unidad</div>
+            <div class="charge-date">Mié 12 nov · 1:15 pm</div>
+          </div>
+          <div class="charge-amount">MXN 650</div>
+        </div>
+      </div>
+
+      <div class="footer-mark">
+        <div class="infinity">∞</div>
+        <div class="footer-tag">Se carga al estado de cuenta mensual</div>
+      </div>
+    </div>
+
+    <!-- MANTENIMIENTO -->
+    <div class="screen" data-screen="mant">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="goTo('home')" aria-label="Volver">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 11L5 7L9 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="heading-block">
+        <div class="heading-eyebrow" id="mant-eyebrow">Mantenimiento</div>
+        <div class="heading" id="mant-heading">¿Qué hay que<br/><em>arreglar?</em></div>
+      </div>
+
+      <div class="mant-form" id="mant-form">
+        <div class="field-group">
+          <label class="field-label">Categoría</label>
+          <div class="mant-categories">
+            <button class="mant-cat-btn" onclick="selectMantCat(this, 'Electricidad')">Electricidad</button>
+            <button class="mant-cat-btn active" onclick="selectMantCat(this, 'Plomería')">Plomería</button>
+            <button class="mant-cat-btn" onclick="selectMantCat(this, 'Aire acond.')">Aire acond.</button>
+            <button class="mant-cat-btn" onclick="selectMantCat(this, 'Otro')">Otro</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Descripción</label>
+          <textarea class="mant-textarea" id="mant-desc" placeholder="Cuéntanos qué está pasando…">Hay una fuga debajo del lavabo del baño principal, está goteando despacio.</textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Foto · opcional</label>
+          <div class="photo-row">
+            <div class="photo-slot">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <rect x="3" y="5" width="14" height="11" rx="1" stroke="currentColor" stroke-width="1.4"/>
+                <circle cx="10" cy="11" r="3" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M7 5L8 3H12L13 5" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              </svg>
+              <span>Tomar foto</span>
+            </div>
+            <div class="photo-slot">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <rect x="3" y="3" width="14" height="14" rx="1" stroke="currentColor" stroke-width="1.4"/>
+                <path d="M3 13L7 9L11 13L13 11L17 15" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                <circle cx="7.5" cy="7.5" r="1" fill="currentColor"/>
+              </svg>
+              <span>Galería</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">¿Cuándo te conviene?</label>
+          <input class="text-input" type="text" value="Hoy entre 4 y 7 pm" />
+        </div>
+
+        <button class="request-button" onclick="submitMant()" style="margin-top: 8px;">
+          <div class="request-text">
+            <span class="request-label">Reportar</span>
+            <span class="request-cta">Enviar solicitud</span>
+          </div>
+          <span class="request-arrow">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="mant-success" id="mant-success">
+        <div class="valet-confirm-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <path d="M7 14L12 19L21 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="success-title">Reporte <em>enviado</em></div>
+        <div class="success-detail">Un técnico llegará entre 4 y 7 pm</div>
+        <div class="success-meta" style="margin-top: 8px;">Te avisamos 15 min antes · ticket #M-2410</div>
+      </div>
+
+      <!-- Post-success actions: shown after submit or when viewing existing status -->
+      <div class="guest-actions-after" id="mant-actions-after" style="display: none;">
+        <button class="guest-action-secondary" onclick="resetMant()">Otra solicitud</button>
+        <button class="guest-action-secondary" onclick="goTo('home')">Listo</button>
+      </div>
+
+      <div class="footer-mark">
+        <div class="infinity">∞</div>
+        <div class="footer-tag">Sin costo · incluido en mantenimiento</div>
+      </div>
+    </div>
+
+    <!-- SPA -->
+    <div class="screen" data-screen="spa">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="goTo('home')" aria-label="Volver">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 11L5 7L9 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="heading-block">
+        <div class="heading-eyebrow">Spa · Bienestar</div>
+        <div class="heading">Reservar<br/><em>un tratamiento</em></div>
+      </div>
+
+      <div class="stub-card">
+        <div class="stub-icon">
+          <svg width="28" height="28" viewBox="0 0 20 20" fill="none">
+            <path d="M10 3C7 5 5.5 7.5 5.5 10C5.5 12.5 7.5 14.5 10 14.5C12.5 14.5 14.5 12.5 14.5 10C14.5 7.5 13 5 10 3Z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 17H15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="stub-eyebrow">Próximas citas</div>
+        <div class="stub-title">Tienes <em>una cita</em><br/>esta semana</div>
+        <div class="stub-body">Masaje sueco · viernes 4:00 pm</div>
+      </div>
+
+      <div class="section-label" style="padding-top: 4px;">
+        <div class="section-title">Tratamientos</div>
+        <div class="section-count">elige uno</div>
+      </div>
+
+      <div class="stub-list">
+        <button class="stub-row" onclick="showToast('Reservando masaje sueco · <em>elige día y hora</em>')">
+          <div class="stub-row-icon">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <path d="M3 10C3 7 6 5 10 5C14 5 17 7 17 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M5 13H15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M5 16H15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="stub-row-body">
+            <div class="stub-row-title">Masaje sueco</div>
+            <div class="stub-row-meta">60 min · <em>MXN 1,200</em></div>
+          </div>
+          <div class="stub-row-action">Reservar</div>
+        </button>
+
+        <button class="stub-row" onclick="showToast('Reservando masaje deep tissue · <em>elige día y hora</em>')">
+          <div class="stub-row-icon">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="1.4"/>
+              <circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div class="stub-row-body">
+            <div class="stub-row-title">Deep tissue</div>
+            <div class="stub-row-meta">75 min · <em>MXN 1,500</em></div>
+          </div>
+          <div class="stub-row-action">Reservar</div>
+        </button>
+
+        <button class="stub-row" onclick="showToast('Reservando facial hidratante · <em>elige día y hora</em>')">
+          <div class="stub-row-icon">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <ellipse cx="10" cy="10" rx="5" ry="7" stroke="currentColor" stroke-width="1.4"/>
+              <circle cx="8" cy="9" r="0.8" fill="currentColor"/>
+              <circle cx="12" cy="9" r="0.8" fill="currentColor"/>
+              <path d="M8 12.5C8.5 13.5 9.2 14 10 14C10.8 14 11.5 13.5 12 12.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="stub-row-body">
+            <div class="stub-row-title">Facial hidratante</div>
+            <div class="stub-row-meta">50 min · <em>MXN 950</em></div>
+          </div>
+          <div class="stub-row-action">Reservar</div>
+        </button>
+
+        <button class="stub-row" onclick="showToast('Reservando manicure · <em>elige día y hora</em>')">
+          <div class="stub-row-icon">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <path d="M6 4V11C6 13 7.5 14 10 14C12.5 14 14 13 14 11V4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M10 14V17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="stub-row-body">
+            <div class="stub-row-title">Manicure</div>
+            <div class="stub-row-meta">45 min · <em>MXN 480</em></div>
+          </div>
+          <div class="stub-row-action">Reservar</div>
+        </button>
+      </div>
+
+      <div class="footer-mark">
+        <div class="infinity">∞</div>
+        <div class="footer-tag">Spa abre de 8 am a 8 pm · Casa Club</div>
+      </div>
+    </div>
+
+    <!-- BEACH CLUB MARKETPLACE -->
+    <div class="screen" data-screen="beach">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="goTo('home')" aria-label="Volver">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 11L5 7L9 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="heading-block">
+        <div class="heading-eyebrow">Beach Club · San Benito</div>
+        <div class="heading">Vive la<br/><em>playa</em></div>
+      </div>
+
+      <!-- FEATURED EXPERIENCE -->
+      <button class="beach-featured" onclick="goExp('kite')">
+        <div class="beach-featured-content">
+          <div class="beach-featured-eyebrow">Hoy en el club</div>
+          <div class="beach-featured-title">Clase de kite<br/>con <em>Yuckite</em></div>
+          <div class="beach-featured-meta">
+            <span>Sábado · <em>9 — 11 am</em> · 4 cupos</span>
+            <span class="beach-featured-cta">Reservar →</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- EN EL AGUA -->
+      <div class="beach-section">
+        <div class="beach-section-title">En el agua</div>
+        <button class="beach-section-link">Ver todos →</button>
+      </div>
+      <div class="beach-row">
+        <button class="exp-card" onclick="goExp('vela')">
+          <div class="exp-card-art exp-art-sail">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M22 6 L22 30" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M22 8 L34 28 L22 28 Z" fill="currentColor" opacity="0.85"/>
+              <path d="M22 12 L14 26 L22 26 Z" fill="currentColor" opacity="0.6"/>
+              <path d="M10 32 Q 18 30 26 32 T 38 32" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Clases de vela</div>
+            <div class="exp-card-partner">Silcer</div>
+            <div class="exp-card-price">desde MXN 1,200</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="goExp('velero')">
+          <div class="exp-card-art exp-art-boat">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M8 30 L36 30 L32 36 L12 36 Z" fill="currentColor" opacity="0.85"/>
+              <path d="M22 8 L22 30" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M22 10 L30 26 L22 26 Z" fill="currentColor" opacity="0.55"/>
+              <path d="M6 38 Q 14 36 22 38 T 38 38" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Renta de veleros</div>
+            <div class="exp-card-partner">Silcer</div>
+            <div class="exp-card-price">por hora o día</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="goExp('kite')">
+          <div class="exp-card-art exp-art-kite">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M22 8 L30 16 L22 24 L14 16 Z" fill="currentColor" opacity="0.85"/>
+              <path d="M22 24 L24 38" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M14 16 L22 24" stroke="currentColor" stroke-width="0.8" opacity="0.6"/>
+              <path d="M30 16 L22 24" stroke="currentColor" stroke-width="0.8" opacity="0.6"/>
+              <circle cx="24" cy="38" r="1.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Clases de kite</div>
+            <div class="exp-card-partner">Yuckite · San Bruno</div>
+            <div class="exp-card-price">principiante o avanzado</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="goExp('kayak')">
+          <div class="exp-card-art exp-art-kayak">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M6 22 Q 8 18 22 18 T 38 22 Q 36 26 22 26 T 6 22 Z" fill="currentColor" opacity="0.85"/>
+              <path d="M22 12 L22 32" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <ellipse cx="14" cy="14" rx="2" ry="0.8" fill="currentColor" opacity="0.7" transform="rotate(-30 14 14)"/>
+              <ellipse cx="30" cy="30" rx="2" ry="0.8" fill="currentColor" opacity="0.7" transform="rotate(-30 30 30)"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Kayaks y pedalones</div>
+            <div class="exp-card-partner">Silcer</div>
+            <div class="exp-card-price">por hora</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="goExp('jetski')">
+          <div class="exp-card-art exp-art-jet">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M6 28 Q 10 22 22 22 Q 34 22 38 28 L 36 30 Q 28 32 22 30 Q 14 32 8 30 Z" fill="currentColor" opacity="0.85"/>
+              <path d="M18 22 L18 16 L26 16 L24 22" fill="currentColor" opacity="0.7"/>
+              <path d="M6 32 Q 14 30 22 32 T 38 32" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Motos de agua</div>
+            <div class="exp-card-partner">Mahalo Boats</div>
+            <div class="exp-card-price">por hora</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- TOURS -->
+      <div class="beach-section">
+        <div class="beach-section-title">Tours desde el club</div>
+        <button class="beach-section-link">Ver todos →</button>
+      </div>
+      <div class="beach-row">
+        <button class="exp-card" onclick="goExp('manglar')">
+          <div class="exp-card-art exp-art-mangrove">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M14 32 L14 18 Q 14 14 18 14 Q 22 14 22 18 L 22 32" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+              <path d="M22 32 L22 16 Q 22 12 26 12 Q 30 12 30 16 L 30 32" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+              <path d="M14 22 L10 22 M22 24 L26 24 M30 20 L34 20" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+              <path d="M6 36 Q 22 34 38 36" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Manglar</div>
+            <div class="exp-card-partner">OSON</div>
+            <div class="exp-card-price">medio día</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="goExp('flamingos')">
+          <div class="exp-card-art exp-art-flamingo">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M16 16 Q 14 12 18 10 Q 22 12 20 16 L 20 28 L 22 30" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <ellipse cx="24" cy="24" rx="8" ry="4" fill="currentColor" opacity="0.85"/>
+              <path d="M22 30 L 20 36 L 24 36 M28 28 L 30 36 L 26 36" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+              <circle cx="17" cy="11" r="1" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Flamencos</div>
+            <div class="exp-card-partner">Celestún · Río Lagartos</div>
+            <div class="exp-card-price">día completo</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="goExp('cenotes')">
+          <div class="exp-card-art exp-art-cenote">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <ellipse cx="22" cy="20" rx="14" ry="6" stroke="currentColor" stroke-width="1.6" fill="none"/>
+              <ellipse cx="22" cy="20" rx="9" ry="3.5" fill="currentColor" opacity="0.5"/>
+              <path d="M8 20 L 8 32 Q 22 36 36 32 L 36 20" stroke="currentColor" stroke-width="1.4" fill="none"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Cenotes y haciendas</div>
+            <div class="exp-card-partner">Curado por Infiniti</div>
+            <div class="exp-card-price">día completo</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="goExp('buceo')">
+          <div class="exp-card-art exp-art-dive">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <circle cx="22" cy="18" r="7" stroke="currentColor" stroke-width="1.6" fill="none"/>
+              <circle cx="22" cy="18" r="3" fill="currentColor" opacity="0.7"/>
+              <path d="M16 24 L 12 32 M28 24 L 32 32 M22 25 L 22 34" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M14 12 Q 16 8 22 8 Q 28 8 30 12" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.7"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Buceo</div>
+            <div class="exp-card-partner">Waternauts</div>
+            <div class="exp-card-price">cenote o mar</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="goExp('caballo')">
+          <div class="exp-card-art exp-art-horse">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M12 30 Q 12 22 18 20 Q 22 18 26 20 L 30 16 L 32 18 L 30 22 L 32 28 Q 32 32 28 32 L 26 28 L 18 28 L 16 32 L 12 32 Z" fill="currentColor" opacity="0.85"/>
+              <circle cx="29" cy="20" r="0.8" fill="#000" opacity="0.4"/>
+              <path d="M28 17 L 30 15" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Tour a caballo</div>
+            <div class="exp-card-partner">Hacienda Zamná</div>
+            <div class="exp-card-price">2 horas</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="goExp('buggy')">
+          <div class="exp-card-art exp-art-buggy">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M8 26 L 14 18 L 28 18 L 34 22 L 36 26" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8 26 L 36 26" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <circle cx="14" cy="30" r="4" stroke="currentColor" stroke-width="1.6" fill="none"/>
+              <circle cx="30" cy="30" r="4" stroke="currentColor" stroke-width="1.6" fill="none"/>
+              <path d="M16 22 L 26 22" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Buggys y ATV</div>
+            <div class="exp-card-partner">Tours guiados</div>
+            <div class="exp-card-price">medio día</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- CÓMO LLEGAS -->
+      <div class="beach-section">
+        <div class="beach-section-title">Cómo llegas</div>
+        <button class="beach-section-link" onclick="goTo('shuttle')">Ver shuttle →</button>
+      </div>
+      <div class="beach-row">
+        <button class="exp-card" onclick="goTo('shuttle')" style="width: 200px;">
+          <div class="exp-card-art" style="background: linear-gradient(135deg, #1a3a32 0%, #2d5f6e 100%);">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M8 28 C 8 26 10 24 12 24 L 32 24 C 34 24 36 26 36 28 L 36 30 C 36 32 34 34 32 34 L 12 34 C 10 34 8 32 8 30 Z" stroke="currentColor" stroke-width="1.4" fill="currentColor" fill-opacity="0.4"/>
+              <path d="M8 24 L 8 16 C 8 14 10 12 12 12 L 32 12 C 34 12 36 14 36 16 L 36 24" stroke="currentColor" stroke-width="1.4" fill="none"/>
+              <circle cx="14" cy="29" r="1.5" fill="currentColor"/>
+              <circle cx="30" cy="29" r="1.5" fill="currentColor"/>
+              <line x1="22" y1="14" x2="22" y2="22" stroke="currentColor" stroke-width="1"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Shuttle privado</div>
+            <div class="exp-card-partner">Salidas cada hora</div>
+            <div class="exp-card-price">incluido · gratis</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="showToast('Traslados · <em>aeropuerto a Beach Club</em>')" style="width: 200px;">
+          <div class="exp-card-art" style="background: linear-gradient(135deg, #2d5f6e 0%, #6b8e7f 100%);">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M8 24 L 16 18 L 28 22 L 36 18 L 36 24 L 28 28 L 16 28 Z" fill="currentColor" opacity="0.85"/>
+              <path d="M22 18 L 24 12 L 26 18" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+              <path d="M14 32 L 30 32" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Traslados</div>
+            <div class="exp-card-partner">Aeropuerto · Beach Club</div>
+            <div class="exp-card-price">a coordinar</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- EVENTOS PRIVADOS -->
+      <div class="beach-section">
+        <div class="beach-section-title">Eventos privados</div>
+        <button class="beach-section-link">Más opciones →</button>
+      </div>
+      <div class="beach-row">
+        <button class="exp-card" onclick="showToast('Cena en la playa · <em>te contactamos</em>')">
+          <div class="exp-card-art exp-art-event">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <circle cx="22" cy="22" r="10" stroke="currentColor" stroke-width="1.6" fill="none"/>
+              <path d="M16 22 L 28 22 M22 16 L 22 28" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+              <circle cx="22" cy="22" r="3" fill="currentColor" opacity="0.85"/>
+              <path d="M14 36 L 30 36" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Cena en la playa</div>
+            <div class="exp-card-partner">Catering por Zoreda</div>
+            <div class="exp-card-price">a partir de 8 personas</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="showToast('Fogata privada · <em>te contactamos</em>')">
+          <div class="exp-card-art" style="background: linear-gradient(135deg, #b89968 0%, #6b3e2a 100%);">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M22 10 Q 16 18 18 24 Q 16 28 22 32 Q 28 28 26 24 Q 28 18 22 10 Z" fill="currentColor" opacity="0.85"/>
+              <path d="M22 18 Q 20 22 22 26 Q 24 22 22 18 Z" fill="currentColor" opacity="0.5"/>
+              <path d="M14 36 L 30 36" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+              <path d="M16 34 L 22 30 L 28 34" stroke="currentColor" stroke-width="1" fill="none" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Parrilladas y fogatas</div>
+            <div class="exp-card-partner">Eventos personalizados</div>
+            <div class="exp-card-price">a coordinar</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="showToast('Yoga en la playa · <em>amaneceres</em>')">
+          <div class="exp-card-art" style="background: linear-gradient(135deg, #c89a8a 0%, #b89968 100%);">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <circle cx="22" cy="14" r="3" stroke="currentColor" stroke-width="1.4" fill="none"/>
+              <path d="M22 17 L 22 28 M14 22 L 30 22 M18 36 L 22 28 L 26 36" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Yoga, spinning, barre</div>
+            <div class="exp-card-partner">Calendario semanal</div>
+            <div class="exp-card-price">incluido</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- MARINA -->
+      <div class="beach-section">
+        <div class="beach-section-title">Servicios de marina</div>
+      </div>
+      <div class="beach-row">
+        <button class="exp-card" onclick="showToast('Almacén mensual de moto · <em>MXN 2,500/mes</em>')">
+          <div class="exp-card-art exp-art-marina">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M22 8 L 22 28" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M14 14 L 22 14 L 22 22" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+              <path d="M8 32 Q 22 30 36 32" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+              <path d="M6 36 Q 22 34 38 36" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Almacén · moto de agua</div>
+            <div class="exp-card-partner">Silcer</div>
+            <div class="exp-card-price">MXN 2,500 / mes</div>
+          </div>
+        </button>
+
+        <button class="exp-card" onclick="showToast('Almacén mensual de lancha · <em>MXN 5,000/mes</em>')">
+          <div class="exp-card-art exp-art-marina">
+            <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+              <path d="M6 28 L 38 28 L 34 36 L 10 36 Z" fill="currentColor" opacity="0.85"/>
+              <path d="M22 8 L 22 28 M22 12 L 32 26 L 22 26" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"/>
+              <path d="M22 12 L 14 26 L 22 26" stroke="currentColor" stroke-width="1" opacity="0.6"/>
+            </svg>
+          </div>
+          <div class="exp-card-body">
+            <div class="exp-card-name">Almacén · lancha</div>
+            <div class="exp-card-partner">Silcer · hasta 23 ft</div>
+            <div class="exp-card-price">MXN 5,000 / mes</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="beach-footer-note">
+        Servicios coordinados por Infiniti · <em>pago directo al proveedor</em><br/>
+        Shuttle privado al Beach Club · cada hora
+      </div>
+
+      <div class="footer-mark">
+        <div class="infinity">∞</div>
+        <div class="footer-tag">Beach Club · Playa San Benito · 30 min</div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE DETAIL -->
+    <div class="screen" data-screen="exp">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="goTo('beach')" aria-label="Volver al catálogo">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 11L5 7L9 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- HERO with dynamic gradient background -->
+      <div class="exp-hero" id="exp-hero">
+        <div class="exp-hero-icon" id="exp-hero-icon"></div>
+        <div class="exp-hero-content">
+          <div class="exp-hero-eyebrow" id="exp-hero-eyebrow">Beach Club</div>
+          <div class="exp-hero-title" id="exp-hero-title">Clase de <em>kite</em></div>
+          <div class="exp-hero-partner" id="exp-hero-partner">con <em>Yuckite</em></div>
+        </div>
+      </div>
+
+      <div class="exp-description" id="exp-description">
+        Una mañana en el agua aprendiendo a leer el viento y maniobrar la cometa, con instructores certificados y todo el equipo incluido.
+      </div>
+
+      <div class="exp-includes">
+        <div class="exp-includes-title">Qué incluye</div>
+        <div class="exp-includes-list" id="exp-includes-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="exp-duration-block">
+        <div class="exp-section-label">
+          <div class="exp-section-title">Duración</div>
+        </div>
+        <div class="exp-duration-options" id="exp-duration-options">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <div class="exp-section-label">
+        <div class="exp-section-title">Día</div>
+      </div>
+      <div class="padel-days" id="exp-days"></div>
+
+      <div class="exp-section-label">
+        <div class="exp-section-title">Hora</div>
+      </div>
+      <div class="padel-slots" id="exp-slots" style="margin-bottom: 22px;"></div>
+
+      <div class="exp-cta-bar" id="exp-cta-bar">
+        <button class="exp-cta-button" id="exp-cta-button" onclick="confirmExp()" disabled>
+          <div class="exp-cta-text">
+            <span class="exp-cta-label">Reservar</span>
+            <span class="exp-cta-summary" id="exp-cta-summary">elige día y hora</span>
+          </div>
+          <span class="exp-cta-total"><span class="currency">MXN</span><span id="exp-cta-total">—</span></span>
+        </button>
+      </div>
+
+      <div class="exp-success" id="exp-success">
+        <div class="success-check">
+          <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+            <path d="M6 13L11 18L20 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="success-title">Reservado · <em id="exp-success-name">Clase de kite</em></div>
+        <div class="success-detail" id="exp-success-detail">Sábado · 9:00 am</div>
+        <div class="success-meta" id="exp-success-meta">Te contactará Yuckite por WhatsApp · pago directo al proveedor</div>
+      </div>
+
+      <div class="footer-mark">
+        <div class="infinity">∞</div>
+        <div class="footer-tag" id="exp-footer-tag">Coordinado por Infiniti · pago al proveedor</div>
+      </div>
+    </div>
+
+    <!-- SHUTTLE -->
+    <div class="screen" data-screen="shuttle">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="goTo('home')" aria-label="Volver">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 11L5 7L9 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="heading-block">
+        <div class="heading-eyebrow">Shuttle</div>
+        <div class="heading">A la<br/><em>playa</em></div>
+      </div>
+
+      <div class="stub-card">
+        <div class="stub-icon">
+          <svg width="28" height="28" viewBox="0 0 20 20" fill="none">
+            <path d="M3 13C3 12 4 11 5 11H15C16 11 17 12 17 13V14C17 15 16 16 15 16H5C4 16 3 15 3 14V13Z" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M3 11V8C3 7 4 6 5 6H15C16 6 17 7 17 8V11" stroke="currentColor" stroke-width="1.4"/>
+            <circle cx="6" cy="13.5" r="0.8" fill="currentColor"/>
+            <circle cx="14" cy="13.5" r="0.8" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="stub-eyebrow">Próxima salida</div>
+        <div class="stub-title">Mañana <em>10:00 am</em></div>
+        <div class="stub-body">Casa Club → Beach Club San Benito · 30 min</div>
+      </div>
+
+      <div class="section-label" style="padding-top: 4px;">
+        <div class="section-title">Salidas de hoy</div>
+        <div class="section-count">cuatro</div>
+      </div>
+
+      <div class="stub-list">
+        <button class="stub-row" onclick="showToast('Shuttle de las <em>10:00 am</em> · 4 lugares disponibles')">
+          <div class="stub-row-icon" style="background: var(--accent); color: var(--inverse-bg);">
+            <span style="font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 500;">10</span>
+          </div>
+          <div class="stub-row-body">
+            <div class="stub-row-title">10:00 am · ida</div>
+            <div class="stub-row-meta">4 de 8 lugares · <em>tu reserva</em></div>
+          </div>
+          <div class="stub-row-action">Confirmado</div>
+        </button>
+
+        <button class="stub-row" onclick="showToast('Reservando shuttle de las <em>1:00 pm</em>')">
+          <div class="stub-row-icon">
+            <span style="font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 500;">1</span>
+          </div>
+          <div class="stub-row-body">
+            <div class="stub-row-title">1:00 pm · ida</div>
+            <div class="stub-row-meta">2 de 8 lugares disponibles</div>
+          </div>
+          <div class="stub-row-action">Reservar</div>
+        </button>
+
+        <button class="stub-row" onclick="showToast('Reservando regreso de las <em>4:00 pm</em>')">
+          <div class="stub-row-icon">
+            <span style="font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 500;">4</span>
+          </div>
+          <div class="stub-row-body">
+            <div class="stub-row-title">4:00 pm · regreso</div>
+            <div class="stub-row-meta">6 de 8 lugares disponibles</div>
+          </div>
+          <div class="stub-row-action">Reservar</div>
+        </button>
+
+        <button class="stub-row" onclick="showToast('Reservando regreso de las <em>7:00 pm</em>')">
+          <div class="stub-row-icon">
+            <span style="font-family: 'Cormorant Garamond', serif; font-size: 14px; font-weight: 500;">7</span>
+          </div>
+          <div class="stub-row-body">
+            <div class="stub-row-title">7:00 pm · regreso</div>
+            <div class="stub-row-meta">5 de 8 lugares disponibles</div>
+          </div>
+          <div class="stub-row-action">Reservar</div>
+        </button>
+      </div>
+
+      <div class="footer-mark">
+        <div class="infinity">∞</div>
+        <div class="footer-tag">Servicio gratuito para residentes</div>
+      </div>
+    </div>
+
+    <!-- PAQUETE -->
+    <div class="screen" data-screen="paquete">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="9" viewBox="0 0 18 10" fill="none">
+            <rect x="0.5" y="3" width="3" height="4" rx="0.5" fill="currentColor"/>
+            <rect x="5" y="2" width="3" height="6" rx="0.5" fill="currentColor"/>
+            <rect x="9.5" y="1" width="3" height="8" rx="0.5" fill="currentColor"/>
+            <rect x="14" y="0" width="3" height="10" rx="0.5" fill="currentColor"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 22 11" fill="none">
+            <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" opacity="0.5"/>
+            <rect x="2" y="2" width="13" height="7" rx="1" fill="currentColor"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="nav-btn" onclick="goTo('home')" aria-label="Volver">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M9 11L5 7L9 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="nav-mark">∞</div>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar modo">
+          <svg class="sun" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1V2.5M8 13.5V15M15 8H13.5M2.5 8H1M12.95 3.05L11.9 4.1M4.1 11.9L3.05 12.95M12.95 12.95L11.9 11.9M4.1 4.1L3.05 3.05" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="moon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M13.5 9.5C12.7 10 11.7 10.3 10.7 10.3C7.6 10.3 5 7.7 5 4.6C5 3.6 5.3 2.6 5.8 1.8C3.3 2.6 1.5 5 1.5 7.7C1.5 11.2 4.3 14 7.8 14C10.5 14 12.9 12.2 13.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="heading-block">
+        <div class="heading-eyebrow">Paquetería</div>
+        <div class="heading">Tu paquete<br/><em>está listo</em></div>
+      </div>
+
+      <div class="stub-card">
+        <div class="stub-icon">
+          <svg width="28" height="28" viewBox="0 0 20 20" fill="none">
+            <path d="M3 7L10 4L17 7V13L10 16L3 13V7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M3 7L10 10L17 7M10 10V16" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="stub-eyebrow">Recepción · 2:14 pm</div>
+        <div class="stub-title">Paquete de <em>Amazon</em></div>
+        <div class="stub-body">Caja mediana · 2.4 kg · firmado por Carlos</div>
+      </div>
+
+      <div class="section-label" style="padding-top: 4px;">
+        <div class="section-title">¿Qué quieres hacer?</div>
+        <div class="section-count">elige una</div>
+      </div>
+
+      <div class="stub-list">
+        <button class="stub-row" onclick="handlePackage('subir-now')">
+          <div class="stub-row-icon" style="background: var(--accent); color: var(--inverse-bg);">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <path d="M10 16V4M10 4L5 9M10 4L15 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="stub-row-body">
+            <div class="stub-row-title">Subir a la unidad ahora</div>
+            <div class="stub-row-meta">Llega en <em>5–10 min</em></div>
+          </div>
+          <div class="stub-row-action">Solicitar</div>
+        </button>
+
+        <button class="stub-row" onclick="handlePackage('horario')">
+          <div class="stub-row-icon">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M10 6V10L13 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="stub-row-body">
+            <div class="stub-row-title">Programar horario</div>
+            <div class="stub-row-meta">Tú eliges cuándo</div>
+          </div>
+          <div class="stub-row-action">Programar</div>
+        </button>
+
+        <button class="stub-row" onclick="handlePackage('recoger')">
+          <div class="stub-row-icon">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+              <rect x="3" y="6" width="14" height="11" rx="1" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M7 6V5C7 4 8 3 10 3C12 3 13 4 13 5V6" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div class="stub-row-body">
+            <div class="stub-row-title">Lo recojo después</div>
+            <div class="stub-row-meta">Lo guardamos hasta 7 días</div>
+          </div>
+          <div class="stub-row-action">Después</div>
+        </button>
+      </div>
+
+      <div class="footer-mark">
+        <div class="infinity">∞</div>
+        <div class="footer-tag">Recepción está abierta 24/7</div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+  </div>
+</div>
+
+<div class="hint" style="display:none">tócalo · es un prototipo real</div>
+
+<script>
+let currentScreen = 'home';
+
+function goTo(name, mode) {
+  const next = document.querySelector(`[data-screen="${name}"]`);
+  const current = document.querySelector('.screen.active');
+  if (!next || next === current) return;
+
+  current.classList.remove('active');
+  next.classList.add('active');
+  next.scrollTop = 0;
+  currentScreen = name;
+
+  if (name === 'valet') startValetSimulation();
+  if (name === 'padel') initPadel();
+  if (name === 'food') initFood();
+  if (name === 'guest') resetGuest();
+  if (name === 'mant') resetMant(mode);
+}
+
+function resetMant(mode) {
+  const form = document.getElementById('mant-form');
+  const success = document.getElementById('mant-success');
+  const eyebrow = document.getElementById('mant-eyebrow');
+  const heading = document.getElementById('mant-heading');
+  const actions = document.getElementById('mant-actions-after');
+  if (mode === 'status') {
+    if (form) form.style.display = 'none';
+    if (eyebrow) eyebrow.textContent = 'Tu solicitud';
+    if (heading) heading.innerHTML = 'Foco baño<br/><em>en curso</em>';
+    if (success) {
+      success.classList.add('show');
+      const title = success.querySelector('.success-title');
+      const detail = success.querySelector('.success-detail');
+      const meta = success.querySelector('.success-meta');
+      if (title) title.innerHTML = 'Solicitud en <em>curso</em>';
+      if (detail) detail.textContent = 'Asignando técnico · llega entre 4 y 7 pm';
+      if (meta) meta.textContent = 'Foco baño principal · ticket #M-2410';
+    }
+    if (actions) actions.style.display = 'flex';
+  } else {
+    if (form) form.style.display = 'flex';
+    if (eyebrow) eyebrow.textContent = 'Mantenimiento';
+    if (heading) heading.innerHTML = '¿Qué hay que<br/><em>arreglar?</em>';
+    if (success) {
+      success.classList.remove('show');
+      const title = success.querySelector('.success-title');
+      const detail = success.querySelector('.success-detail');
+      const meta = success.querySelector('.success-meta');
+      if (title) title.innerHTML = 'Reporte <em>enviado</em>';
+      if (detail) detail.textContent = 'Un técnico llegará entre 4 y 7 pm';
+      if (meta) meta.textContent = 'Te avisamos 15 min antes · ticket #M-2410';
+    }
+    if (actions) actions.style.display = 'none';
+    // Reset description to default
+    const desc = document.getElementById('mant-desc');
+    if (desc) desc.value = 'Hay una fuga debajo del lavabo del baño principal, está goteando despacio.';
+    // Scroll to top so the form is visible from the start
+    const screen = document.querySelector('[data-screen="mant"]');
+    if (screen) screen.scrollTop = 0;
+  }
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+}
+
+function toggleBalance(e) {
+  e.stopPropagation();
+  const card = document.getElementById('hero-balance');
+  card.classList.toggle('collapsed');
+}
+
+function shareQR(method) {
+  const name = document.getElementById('guest-name').value || 'tu invitado';
+  if (method === 'whatsapp') {
+    showToast(`Pase enviado por WhatsApp · <em>${name}</em>`);
+  } else {
+    showToast(`Pase compartido · <em>${name}</em>`);
+  }
+}
+
+function parseInput() {
+  const input = document.getElementById('pedir-input');
+  const feedback = document.getElementById('pedir-feedback');
+  const value = input.value.trim().toLowerCase();
+  if (!value) {
+    input.focus();
+    feedback.textContent = '¿En qué te ayudamos?';
+    feedback.classList.add('show');
+    setTimeout(() => feedback.classList.remove('show'), 1400);
+    return;
+  }
+
+  let route = null;
+  let label = '';
+
+  if (/auto|carro|coche|valet/.test(value)) { route = 'valet'; label = 'Llamando al valet…'; }
+  else if (/padel|pádel|cancha/.test(value)) { route = 'padel'; label = 'Abriendo reservas de pádel…'; }
+  else if (/comida|comer|come|menu|menú|orden|pedido|maran/.test(value)) { route = 'food'; label = 'Abriendo el menú de Maran…'; }
+  else if (/invitado|invitada|prima|primo|amig|visita/.test(value)) { route = 'guest'; label = 'Preparando pase de invitado…'; }
+  else if (/spa|masaje|bienestar|wellness|facial/.test(value)) { route = 'spa'; label = 'Abriendo el spa…'; }
+  else if (/playa|beach|kite|vela|kayak|manglar|cenote|flaming|buggy|atv|buceo|caballo|jet ski|moto de agua|tour|shuttle|transporte/.test(value)) { route = 'beach'; label = 'Abriendo Beach Club…'; }
+  else if (/paquete|package|recepción|recepcion/.test(value)) { route = 'paquete'; label = 'Abriendo paquetería…'; }
+  else if (/mantenimiento|reparar|arreglar|foco|fuga|aire/.test(value)) { route = 'mant'; label = 'Reportando mantenimiento…'; }
+  else { label = 'Un anfitrión te contactará pronto…'; }
+
+  feedback.textContent = label;
+  feedback.classList.add('show');
+
+  setTimeout(() => {
+    if (route) goTo(route);
+    else {
+      // Fallback — anfitrión will reach out
+      goTo('home');
+      showToast('Un anfitrión te contactará pronto · <em>vía WhatsApp</em>');
+    }
+    feedback.classList.remove('show');
+  }, 700);
+}
+
+document.getElementById('pedir-input')?.addEventListener('keydown', e => {
+  if (e.key === 'Enter') parseInput();
+});
+
+let valetInterval = null;
+let valetMin = 4;
+
+function startValetSimulation() {
+  valetMin = 4;
+  document.getElementById('valet-min').textContent = valetMin;
+  document.getElementById('valet-eta-sub').textContent = 'llegando a la entrada principal';
+  document.getElementById('step-3').classList.add('active');
+  document.getElementById('step-3').classList.remove('done');
+  document.getElementById('step-4').classList.remove('done', 'active');
+  document.getElementById('valet-done').classList.remove('show');
+  document.getElementById('valet-footer').textContent = 'En vivo · actualizando';
+  // Reset home active item
+  const homeEta = document.getElementById('home-valet-eta');
+  const homeTitle = document.getElementById('home-valet-title');
+  if (homeEta) homeEta.textContent = 'llega en 4 min';
+  if (homeTitle) homeTitle.textContent = 'Valet — trayendo tu auto';
+
+  if (valetInterval) clearInterval(valetInterval);
+
+  valetInterval = setInterval(() => {
+    valetMin -= 1;
+    // Sync home screen valet item
+    const homeEta = document.getElementById('home-valet-eta');
+    if (valetMin <= 0) {
+      clearInterval(valetInterval);
+      valetInterval = null;
+      document.getElementById('valet-min').textContent = '0';
+      document.getElementById('valet-eta-sub').textContent = 'tu auto está listo';
+      document.getElementById('step-3').classList.remove('active');
+      document.getElementById('step-3').classList.add('done');
+      document.getElementById('step-4').classList.add('done');
+      document.getElementById('step-4').querySelector('.timeline-time').textContent = 'ahora';
+      document.getElementById('valet-done').classList.add('show');
+      document.getElementById('valet-footer').textContent = 'Avísanos cuando vengas bajando';
+      // Update home active item to "ready" state
+      if (homeEta) homeEta.textContent = 'listo en lobby';
+      const homeTitle = document.getElementById('home-valet-title');
+      if (homeTitle) homeTitle.textContent = 'Valet — tu auto está listo';
+      return;
+    }
+    document.getElementById('valet-min').textContent = valetMin;
+    if (homeEta) homeEta.textContent = `llega en ${valetMin} min`;
+  }, 2200);
+}
+
+function resetGuest() {
+  // Default state: show passes list + create button, hide form and QR
+  const list = document.getElementById('passes-list');
+  const createBlock = document.getElementById('guest-create-block');
+  const form = document.getElementById('guest-form');
+  const qr = document.getElementById('qr-result');
+  const after = document.getElementById('guest-actions-after');
+  const heading = document.getElementById('guest-heading');
+
+  if (list) list.style.display = 'flex';
+  if (createBlock) createBlock.style.display = 'block';
+  if (form) form.style.display = 'none';
+  if (qr) qr.classList.remove('show');
+  if (after) after.style.display = 'none';
+  if (heading) heading.innerHTML = 'Tus pases<br/><em>activos</em>';
+
+  // Reset form fields to empty for fresh entry
+  const nameInput = document.getElementById('guest-name');
+  if (nameInput) nameInput.value = '';
+}
+
+function showGuestForm() {
+  // Hide list + create button + QR + actions, show form
+  document.getElementById('passes-list').style.display = 'none';
+  document.getElementById('guest-create-block').style.display = 'none';
+  document.getElementById('guest-form').style.display = 'flex';
+  document.getElementById('qr-result').classList.remove('show');
+  document.getElementById('guest-actions-after').style.display = 'none';
+  document.getElementById('guest-heading').innerHTML = 'Nuevo<br/><em>invitado</em>';
+  document.querySelector('[data-screen="guest"]').scrollTop = 0;
+  // Focus the name input
+  setTimeout(() => {
+    const input = document.getElementById('guest-name');
+    if (input) input.focus();
+  }, 200);
+}
+
+function generateGuestPass() {
+  const name = document.getElementById('guest-name').value.trim() || 'Sofía Reyes';
+  document.getElementById('qr-name-display').textContent = name;
+  drawQR();
+  document.getElementById('passes-list').style.display = 'none';
+  document.getElementById('guest-create-block').style.display = 'none';
+  document.getElementById('guest-form').style.display = 'none';
+  document.getElementById('qr-result').classList.add('show');
+  document.getElementById('guest-actions-after').style.display = 'flex';
+  document.getElementById('guest-heading').innerHTML = 'Pase para<br/><em>' + name.split(' ')[0] + '</em>';
+  document.querySelector('[data-screen="guest"]').scrollTop = 0;
+}
+
+function showExistingPass(name, when) {
+  document.getElementById('qr-name-display').textContent = name;
+  document.getElementById('qr-meta-display').innerHTML = when + ' · <em>B1 — 1402</em>';
+  drawQR();
+  document.getElementById('passes-list').style.display = 'none';
+  document.getElementById('guest-create-block').style.display = 'none';
+  document.getElementById('guest-form').style.display = 'none';
+  document.getElementById('qr-result').classList.add('show');
+  document.getElementById('guest-actions-after').style.display = 'flex';
+  document.getElementById('guest-heading').innerHTML = 'Pase de<br/><em>' + name.split(' ')[0] + '</em>';
+  document.querySelector('[data-screen="guest"]').scrollTop = 0;
+}
+
+function finishGuest() {
+  resetGuest();
+  document.querySelector('[data-screen="guest"]').scrollTop = 0;
+}
+
+function drawQR() {
+  const c = document.getElementById('qr-canvas');
+  const ctx = c.getContext('2d');
+  const size = 160;
+  const cells = 21;
+  const cell = size / cells;
+
+  ctx.fillStyle = '#f4ede0';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = '#0e2520';
+
+  const seed = 'INFINITI_GUEST_2026';
+  function hashAt(x, y) {
+    const s = seed + x + ',' + y;
+    let h = 0;
+    for (let i = 0; i < s.length; i++) {
+      h = ((h << 5) - h) + s.charCodeAt(i);
+      h |= 0;
+    }
+    return Math.abs(h) % 100 < 50;
+  }
+
+  for (let y = 0; y < cells; y++) {
+    for (let x = 0; x < cells; x++) {
+      if ((x < 7 && y < 7) || (x >= cells - 7 && y < 7) || (x < 7 && y >= cells - 7)) continue;
+      if (hashAt(x, y)) ctx.fillRect(x * cell, y * cell, cell, cell);
+    }
+  }
+
+  function finder(fx, fy) {
+    ctx.fillStyle = '#0e2520';
+    ctx.fillRect(fx, fy, 7 * cell, 7 * cell);
+    ctx.fillStyle = '#f4ede0';
+    ctx.fillRect(fx + cell, fy + cell, 5 * cell, 5 * cell);
+    ctx.fillStyle = '#0e2520';
+    ctx.fillRect(fx + 2 * cell, fy + 2 * cell, 3 * cell, 3 * cell);
+  }
+  finder(0, 0);
+  finder((cells - 7) * cell, 0);
+  finder(0, (cells - 7) * cell);
+}
+
+let selectedDay = 0;
+let selectedCourt = 1;
+let selectedSlot = null;
+
+const dayNames = ['Hoy', 'Sáb', 'Dom', 'Lun', 'Mar', 'Mié', 'Jue'];
+const dayDates = ['7', '8', '9', '10', '11', '12', '13'];
+
+const allSlots = [
+  '7:00 am', '7:30 am', '8:00 am', '8:30 am', '9:00 am', '9:30 am',
+  '10:00 am', '10:30 am', '11:00 am', '11:30 am',
+  '4:00 pm', '4:30 pm', '5:00 pm', '5:30 pm', '6:00 pm', '6:30 pm',
+  '7:00 pm', '7:30 pm'
+];
+
+function takenSlots(day, court) {
+  const seed = day * 7 + court;
+  const taken = new Set();
+  let r = seed;
+  for (let i = 0; i < 5; i++) {
+    r = (r * 9301 + 49297) % 233280;
+    taken.add(allSlots[r % allSlots.length]);
+  }
+  return taken;
+}
+
+function initPadel() {
+  const daysEl = document.getElementById('padel-days');
+  daysEl.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const pill = document.createElement('button');
+    pill.className = 'day-pill' + (i === selectedDay ? ' active' : '');
+    pill.innerHTML = `<div class="day-name">${dayNames[i]}</div><div class="day-num">${dayDates[i]}</div>`;
+    pill.onclick = () => selectDay(i);
+    daysEl.appendChild(pill);
+  }
+  renderSlots();
+  document.getElementById('padel-success').classList.remove('show');
+  document.getElementById('padel-confirm-bar').classList.remove('show');
+  selectedSlot = null;
+}
+
+function selectDay(d) {
+  selectedDay = d;
+  selectedSlot = null;
+  document.querySelectorAll('.day-pill').forEach((p, i) => {
+    p.classList.toggle('active', i === d);
+  });
+  renderSlots();
+  document.getElementById('padel-confirm-bar').classList.remove('show');
+}
+
+function selectCourt(el, c) {
+  selectedCourt = c;
+  selectedSlot = null;
+  document.querySelectorAll('.court-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderSlots();
+  document.getElementById('padel-confirm-bar').classList.remove('show');
+}
+
+function renderSlots() {
+  const slotsEl = document.getElementById('padel-slots');
+  const taken = takenSlots(selectedDay, selectedCourt);
+  slotsEl.innerHTML = '';
+  allSlots.forEach(time => {
+    const btn = document.createElement('button');
+    btn.className = 'slot' + (taken.has(time) ? ' taken' : '');
+    btn.textContent = time;
+    if (!taken.has(time)) {
+      btn.onclick = () => selectSlot(btn, time);
+    }
+    slotsEl.appendChild(btn);
+  });
+}
+
+function selectSlot(btn, time) {
+  selectedSlot = time;
+  document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
+  btn.classList.add('selected');
+
+  const summary = `Cancha ${selectedCourt} · <em>${dayNames[selectedDay]} · ${time}</em>`;
+  document.getElementById('confirm-summary').innerHTML = summary;
+  document.getElementById('padel-confirm-bar').classList.add('show');
+}
+
+function confirmPadel() {
+  document.getElementById('padel-success-court').textContent = `Cancha ${selectedCourt}`;
+  document.getElementById('padel-success-detail').textContent = `${dayNames[selectedDay]} · ${selectedSlot}`;
+  document.getElementById('padel-success').classList.add('show');
+  document.getElementById('padel-confirm-bar').classList.remove('show');
+  document.querySelector('[data-screen="padel"]').scrollTop = 0;
+}
+
+const menu = {
+  'Entradas': [
+    { name: 'Guacamole natural', price: 130 },
+    { name: 'Empanadas de camarón', price: 200 },
+    { name: 'Empanadas de queso de bola', price: 165 },
+    { name: 'Dedos de queso', price: 195 },
+  ],
+  'Ceviches': [
+    { name: 'Ceviche de pescado', price: 270 },
+    { name: 'Ceviche de camarón', price: 285 },
+    { name: 'Ceviche mixto', price: 285 },
+    { name: 'Coctel de camarón', price: 280 },
+  ],
+  'Platos fuertes': [
+    { name: 'Pescado empanizado', price: 275 },
+    { name: 'Camarón empanizado', price: 305 },
+    { name: 'Pan de cazón', price: 201 },
+    { name: 'Hamburguesa', price: 215 },
+    { name: 'Fettuccine alfredo con pollo', price: 295 },
+    { name: 'Pizza peperoni individual', price: 105 },
+  ],
+  'Postres': [
+    { name: 'Pie de brownie', price: 105 },
+    { name: 'Flan napolitano', price: 85 },
+  ],
+  'Bebidas': [
+    { name: 'Modelo Negra', price: 60 },
+    { name: 'Margarita', price: 100 },
+    { name: 'Mezcalita de jamaica', price: 110 },
+    { name: 'Limonada', price: 55 },
+    { name: 'Café americano', price: 45 },
+  ],
+};
+
+let activeCategory = 'Entradas';
+let cart = [];
+
+function initFood() {
+  cart = [];
+  activeCategory = 'Entradas';
+  const cats = document.getElementById('food-categories');
+  cats.innerHTML = '';
+  Object.keys(menu).forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'food-cat' + (c === activeCategory ? ' active' : '');
+    btn.textContent = c;
+    btn.onclick = () => selectCategory(c, btn);
+    cats.appendChild(btn);
+  });
+  renderMenu();
+  updateCartFab();
+  document.getElementById('food-success').classList.remove('show');
+}
+
+function selectCategory(c, el) {
+  activeCategory = c;
+  document.querySelectorAll('.food-cat').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderMenu();
+}
+
+function renderMenu() {
+  const items = document.getElementById('food-items');
+  items.innerHTML = '';
+  menu[activeCategory].forEach(item => {
+    const inCart = cart.find(c => c.name === item.name);
+    const div = document.createElement('div');
+    div.className = 'food-item';
+    div.innerHTML = `
+      <div class="food-info">
+        <div class="food-name">${item.name}</div>
+        <div class="food-price">MXN ${item.price}</div>
+      </div>
+      <button class="food-add ${inCart ? 'added' : ''}" data-name="${item.name}" data-price="${item.price}">
+        ${inCart ? (inCart.qty || 1) : '+'}
+      </button>
+    `;
+    items.appendChild(div);
+  });
+  items.querySelectorAll('.food-add').forEach(btn => {
+    btn.onclick = () => addToCart(btn.dataset.name, parseInt(btn.dataset.price));
+  });
+}
+
+function addToCart(name, price) {
+  const existing = cart.find(c => c.name === name);
+  if (existing) {
+    existing.qty = (existing.qty || 1) + 1;
+  } else {
+    cart.push({ name, price, qty: 1 });
+  }
+  renderMenu();
+  updateCartFab();
+}
+
+function updateCartFab() {
+  const fab = document.getElementById('cart-fab');
+  const count = cart.reduce((s, i) => s + (i.qty || 1), 0);
+  const total = cart.reduce((s, i) => s + i.price * (i.qty || 1), 0);
+  if (count > 0) {
+    fab.classList.add('show');
+    document.getElementById('cart-count').textContent = `${count} ${count === 1 ? 'plato' : 'platos'}`;
+    document.getElementById('cart-total').textContent = `MXN ${total}`;
+  } else {
+    fab.classList.remove('show');
+  }
+}
+
+function checkoutFood() {
+  const list = document.getElementById('order-list');
+  list.innerHTML = '';
+  cart.forEach(item => {
+    const line = document.createElement('div');
+    line.className = 'order-line';
+    line.innerHTML = `<span><em>${item.qty || 1}×</em> ${item.name}</span><span>MXN ${item.price * (item.qty || 1)}</span>`;
+    list.appendChild(line);
+  });
+
+  const total = cart.reduce((s, i) => s + i.price * (i.qty || 1), 0);
+
+  document.getElementById('food-eta').textContent = String(18 + Math.floor(Math.random() * 14));
+
+  document.getElementById('food-success').classList.add('show');
+  document.getElementById('cart-fab').classList.remove('show');
+  document.querySelector('[data-screen="food"]').scrollTop = 0;
+
+  // Add charge to the running tab
+  addCharge(total);
+
+  setTimeout(() => {
+    showToast(`Pedido enviado a Maran · <em>llega en ~25 min</em>`);
+  }, 600);
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimeout = null;
+function showToast(html) {
+  const toast = document.getElementById('toast');
+  toast.innerHTML = html;
+  toast.classList.add('show');
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 2800);
+}
+
+/* ============================================================
+   MANTENIMIENTO
+   ============================================================ */
+let mantCategory = 'Plomería';
+
+function selectMantCat(el, cat) {
+  mantCategory = cat;
+  document.querySelectorAll('.mant-cat-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function submitMant() {
+  document.getElementById('mant-form').style.display = 'none';
+  document.getElementById('mant-success').classList.add('show');
+  document.getElementById('mant-actions-after').style.display = 'flex';
+  document.querySelector('[data-screen="mant"]').scrollTop = 0;
+  setTimeout(() => {
+    showToast('Reporte enviado · <em>te avisamos</em>');
+  }, 600);
+}
+
+/* ============================================================
+   PACKAGE HANDLER
+   ============================================================ */
+function handlePackage(action) {
+  let msg = '';
+  if (action === 'subir' || action === 'subir-now') {
+    msg = 'Carlos llevará tu paquete · <em>llega en 5–10 min</em>';
+    // Hide the home notice so it feels resolved
+    const notice = document.getElementById('package-notice');
+    if (notice) notice.style.display = 'none';
+  } else if (action === 'despues' || action === 'recoger') {
+    msg = 'Guardado en recepción · <em>hasta 7 días</em>';
+  } else if (action === 'horario') {
+    msg = 'Programar horario · <em>elige cuándo</em>';
+  }
+  showToast(msg);
+  if (action === 'subir-now' || action === 'recoger' || action === 'horario') {
+    setTimeout(() => goTo('home'), 800);
+    // Hide notice after subir or recoger from paquete screen
+    if (action === 'subir-now' || action === 'recoger') {
+      const notice = document.getElementById('package-notice');
+      if (notice) notice.style.display = 'none';
+    }
+  }
+}
+
+/* ============================================================
+   HOME STATE REFLECTION
+   ============================================================ */
+let runningTotal = 3840;
+let chargeCount = 7;
+
+function addCharge(amount) {
+  runningTotal += amount;
+  chargeCount += 1;
+  const el = document.getElementById('tab-amount-display');
+  if (el) el.textContent = runningTotal.toLocaleString('en-US');
+  const totalEl = document.getElementById('charges-total-amount');
+  if (totalEl) totalEl.textContent = runningTotal.toLocaleString('en-US');
+}
+
+// Hook padel confirmation to add a charge and show toast
+const _confirmPadelOriginal = confirmPadel;
+confirmPadel = function() {
+  _confirmPadelOriginal();
+  addCharge(300);
+  setTimeout(() => {
+    showToast(`Cancha reservada · <em>${dayNames[selectedDay]} ${selectedSlot}</em>`);
+  }, 600);
+};
+
+// Hook guest pass generation to show toast
+const _generateGuestOriginal = generateGuestPass;
+generateGuestPass = function() {
+  _generateGuestOriginal();
+  setTimeout(() => {
+    const name = document.getElementById('guest-name').value || 'Sofía';
+    showToast(`Pase listo para <em>${name}</em>`);
+  }, 600);
+};
+
+/* ============================================================
+   EXPERIENCE DETAIL
+   ============================================================ */
+const experiences = {
+  vela: {
+    eyebrow: 'En el agua',
+    title: 'Clases de <em>vela</em>',
+    partner: 'con <em>Silcer</em>',
+    desc: 'Aprende a leer el viento, maniobrar y navegar. Instructores certificados, embarcación lista en el muelle, todo el equipo incluido.',
+    includes: ['Instructor certificado', 'Embarcación y velas', 'Chaleco salvavidas', 'Refrigerio post-clase'],
+    durations: [{ label: '1 hora', price: 1200 }, { label: '2 horas', price: 2200 }, { label: 'medio día', price: 3800 }],
+    gradient: 'linear-gradient(135deg, #1f4339 0%, #4a8aa0 100%)',
+    icon: '<svg width="22" height="22" viewBox="0 0 44 44" fill="none"><path d="M22 6 L22 30" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M22 8 L34 28 L22 28 Z" fill="currentColor" opacity="0.85"/><path d="M22 12 L14 26 L22 26 Z" fill="currentColor" opacity="0.6"/></svg>',
+    successMsg: 'Te contactará Silcer por WhatsApp · pago directo al proveedor',
+  },
+  velero: {
+    eyebrow: 'En el agua',
+    title: 'Renta de <em>velero</em>',
+    partner: 'con <em>Silcer</em>',
+    desc: 'Sal a navegar a tu ritmo. Coordinamos la embarcación, el equipo de seguridad y, si lo necesitas, un capitán que te acompañe.',
+    includes: ['Velero hasta 23 ft', 'Equipo de seguridad', 'Capitán opcional', 'Combustible incluido'],
+    durations: [{ label: '4 horas', price: 4500 }, { label: 'día completo', price: 8500 }, { label: 'sunset', price: 5200 }],
+    gradient: 'linear-gradient(135deg, #2d5f6e 0%, #1a3a32 100%)',
+    icon: '<svg width="22" height="22" viewBox="0 0 44 44" fill="none"><path d="M8 30 L36 30 L32 36 L12 36 Z" fill="currentColor" opacity="0.85"/><path d="M22 8 L22 30" stroke="currentColor" stroke-width="1.6"/><path d="M22 10 L30 26 L22 26 Z" fill="currentColor" opacity="0.55"/></svg>',
+    successMsg: 'Te contactará Silcer por WhatsApp · pago directo al proveedor',
+  },
+  kite: {
+    eyebrow: 'En el agua',
+    title: 'Clase de <em>kite</em>',
+    partner: 'con <em>Yuckite</em> · San Bruno',
+    desc: 'Una mañana aprendiendo a leer el viento y maniobrar la cometa, con instructores certificados y todo el equipo incluido. Para principiantes y avanzados.',
+    includes: ['Instructor certificado', 'Cometa, barra y arnés', 'Tabla y traje de neopreno', 'Casco y chaleco'],
+    durations: [{ label: '2 horas', price: 1800 }, { label: '3 horas', price: 2500 }, { label: 'curso 4 días', price: 8500 }],
+    gradient: 'linear-gradient(135deg, #4a8aa0 0%, #d4c4a8 100%)',
+    icon: '<svg width="22" height="22" viewBox="0 0 44 44" fill="none"><path d="M22 8 L30 16 L22 24 L14 16 Z" fill="currentColor" opacity="0.85"/><path d="M22 24 L24 38" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="24" cy="38" r="1.5" fill="currentColor"/></svg>',
+    successMsg: 'Te contactará Yuckite por WhatsApp · pago directo al proveedor',
+  },
+  kayak: {
+    eyebrow: 'En el agua',
+    title: 'Kayaks y <em>pedalones</em>',
+    partner: 'con <em>Silcer</em>',
+    desc: 'Recorre la costa a tu propio ritmo. Kayaks individuales o dobles, y pedalones para grupos pequeños. Salida directa desde el muelle del club.',
+    includes: ['Kayak o pedalón', 'Remos y chaleco', 'Mapa de rutas sugeridas', 'Botella de agua'],
+    durations: [{ label: '1 hora', price: 350 }, { label: '2 horas', price: 600 }, { label: 'medio día', price: 1100 }],
+    gradient: 'linear-gradient(135deg, #2d5f6e 0%, #6b8e7f 100%)',
+    icon: '<svg width="22" height="22" viewBox="0 0 44 44" fill="none"><path d="M6 22 Q 8 18 22 18 T 38 22 Q 36 26 22 26 T 6 22 Z" fill="currentColor" opacity="0.85"/><path d="M22 12 L22 32" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    successMsg: 'Te contactará Silcer por WhatsApp · pago directo al proveedor',
+  },
+  jetski: {
+    eyebrow: 'En el agua',
+    title: 'Motos de <em>agua</em>',
+    partner: 'con <em>Mahalo Boats</em>',
+    desc: 'Renta por hora con instrucción rápida de seguridad. Recorridos en costa abierta, ideal para grupos.',
+    includes: ['Moto de agua (2 plazas)', 'Briefing de seguridad', 'Combustible incluido', 'Chaleco salvavidas'],
+    durations: [{ label: '30 min', price: 1500 }, { label: '1 hora', price: 2700 }, { label: '2 horas', price: 4800 }],
+    gradient: 'linear-gradient(135deg, #1a3a32 0%, #4a8aa0 100%)',
+    icon: '<svg width="22" height="22" viewBox="0 0 44 44" fill="none"><path d="M6 28 Q 10 22 22 22 Q 34 22 38 28 L 36 30 Q 28 32 22 30 Q 14 32 8 30 Z" fill="currentColor" opacity="0.85"/><path d="M18 22 L18 16 L26 16 L24 22" fill="currentColor" opacity="0.7"/></svg>',
+    successMsg: 'Te contactará Mahalo Boats por WhatsApp · pago directo al proveedor',
+  },
+  manglar: {
+    eyebrow: 'Tour',
+    title: 'Tour del <em>manglar</em>',
+    partner: 'con <em>OSON</em>',
+    desc: 'Recorrido guiado por los manglares de la península, con avistamiento de fauna local y paradas en cenotes ocultos.',
+    includes: ['Guía bilingüe certificado', 'Lancha con techo', 'Snorkel en cenote', 'Refrigerios y agua'],
+    durations: [{ label: 'medio día', price: 2200 }, { label: 'día completo', price: 3800 }],
+    gradient: 'linear-gradient(135deg, #1a3a32 0%, #6b8e7f 100%)',
+    icon: '<svg width="22" height="22" viewBox="0 0 44 44" fill="none"><path d="M14 32 L14 18 Q 14 14 18 14 Q 22 14 22 18 L 22 32 M22 32 L 22 16 Q 22 12 26 12 Q 30 12 30 16 L 30 32" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>',
+    successMsg: 'Te contactará OSON por WhatsApp · pago directo al proveedor',
+  },
+  flamingos: {
+    eyebrow: 'Tour',
+    title: 'Avistamiento de <em>flamencos</em>',
+    partner: 'en <em>Celestún</em> o Río Lagartos',
+    desc: 'Salida temprano a las rías, recorrido en lancha entre las colonias de flamencos, parada en ojo de agua dulce y comida típica yucateca.',
+    includes: ['Transporte ida y vuelta', 'Lancha en la ría', 'Comida en restaurante local', 'Guía naturalista'],
+    durations: [{ label: 'día completo', price: 2800 }],
+    gradient: 'linear-gradient(135deg, #c89a8a 0%, #d4a89a 100%)',
+    icon: '<svg width="22" height="22" viewBox="0 0 44 44" fill="none"><path d="M16 16 Q 14 12 18 10 Q 22 12 20 16 L 20 28 L 22 30" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="24" cy="24" rx="8" ry="4" fill="currentColor" opacity="0.85"/></svg>',
+    successMsg: 'Te contactaremos por WhatsApp con detalles del tour',
+  },
+  cenotes: {
+    eyebrow: 'Tour',
+    title: 'Cenotes y <em>haciendas</em>',
+    partner: 'curado por <em>Infiniti</em>',
+    desc: 'Una ruta privada por dos cenotes seleccionados y una hacienda henequenera, con almuerzo en la propiedad. Transporte privado todo el día.',
+    includes: ['Transporte privado', 'Entradas a cenotes', 'Visita guiada a hacienda', 'Almuerzo gourmet'],
+    durations: [{ label: 'día completo', price: 4500 }],
+    gradient: 'linear-gradient(135deg, #2d5f6e 0%, #0e2520 100%)',
+    icon: '<svg width="22" height="22" viewBox="0 0 44 44" fill="none"><ellipse cx="22" cy="20" rx="14" ry="6" stroke="currentColor" stroke-width="1.8" fill="none"/><ellipse cx="22" cy="20" rx="9" ry="3.5" fill="currentColor" opacity="0.5"/></svg>',
+    successMsg: 'Te contactaremos por WhatsApp con detalles del tour',
+  },
+  buceo: {
+    eyebrow: 'Tour',
+    title: 'Clases de <em>buceo</em>',
+    partner: 'con <em>Waternauts</em>',
+    desc: 'Bautizo o curso completo. Buceo en cenotes para todos los niveles o salidas en mar abierto desde el club.',
+    includes: ['Instructor PADI', 'Equipo completo', 'Tanques y aire', 'Certificación opcional'],
+    durations: [{ label: 'bautizo 2 hr', price: 2400 }, { label: 'open water 4 días', price: 12500 }],
+    gradient: 'linear-gradient(135deg, #0e2520 0%, #2d5f6e 100%)',
+    icon: '<svg width="22" height="22" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="18" r="7" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="22" cy="18" r="3" fill="currentColor" opacity="0.7"/></svg>',
+    successMsg: 'Te contactará Waternauts por WhatsApp · pago directo al proveedor',
+  },
+  caballo: {
+    eyebrow: 'Tour',
+    title: 'Tour a <em>caballo</em>',
+    partner: 'en <em>Hacienda Zamná</em>',
+    desc: 'Cabalgata por los caminos de una hacienda restaurada, recorrido entre henequenales, y refrigerio de bienvenida al regresar.',
+    includes: ['Caballo entrenado', 'Casco y arnés', 'Guía de hacienda', 'Refrigerio'],
+    durations: [{ label: '1 hora', price: 800 }, { label: '2 horas', price: 1400 }],
+    gradient: 'linear-gradient(135deg, #8a7152 0%, #a8927a 100%)',
+    icon: '<svg width="22" height="22" viewBox="0 0 44 44" fill="none"><path d="M12 30 Q 12 22 18 20 Q 22 18 26 20 L 30 16 L 32 18 L 30 22 L 32 28 Q 32 32 28 32 L 26 28 L 18 28 L 16 32 L 12 32 Z" fill="currentColor" opacity="0.85"/></svg>',
+    successMsg: 'Te contactará Hacienda Zamná por WhatsApp · pago directo al proveedor',
+  },
+  buggy: {
+    eyebrow: 'Tour',
+    title: 'Buggys y <em>ATV</em>',
+    partner: 'tours guiados',
+    desc: 'Recorrido off-road por caminos rurales y zonas arqueológicas menores. Manejo propio con caravana guiada.',
+    includes: ['Buggy o ATV', 'Casco y goggles', 'Guía con vehículo', 'Combustible incluido'],
+    durations: [{ label: 'medio día', price: 2200 }, { label: 'día completo', price: 3600 }],
+    gradient: 'linear-gradient(135deg, #b89968 0%, #6b8e7f 100%)',
+    icon: '<svg width="22" height="22" viewBox="0 0 44 44" fill="none"><path d="M8 26 L 14 18 L 28 18 L 34 22 L 36 26 M8 26 L 36 26" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="14" cy="30" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><circle cx="30" cy="30" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>',
+    successMsg: 'Te contactaremos por WhatsApp con detalles del tour',
+  },
+};
+
+let expCurrent = null;
+let expDuration = 0;
+let expDay = 0;
+let expSlot = null;
+
+const expDayNames = ['Hoy', 'Sáb', 'Dom', 'Lun', 'Mar', 'Mié', 'Jue'];
+const expDayDates = ['7', '8', '9', '10', '11', '12', '13'];
+const expAllSlots = [
+  '8:00 am', '9:00 am', '10:00 am', '11:00 am',
+  '12:00 pm', '1:00 pm', '2:00 pm', '3:00 pm',
+  '4:00 pm', '5:00 pm', '6:00 pm', '7:00 pm'
+];
+
+function expTakenSlots(day) {
+  // Pseudo-random taken slots so different days look like different availability
+  const taken = new Set();
+  let r = day * 13 + 7;
+  for (let i = 0; i < 4; i++) {
+    r = (r * 9301 + 49297) % 233280;
+    taken.add(expAllSlots[r % expAllSlots.length]);
+  }
+  return taken;
+}
+
+function goExp(id) {
+  expCurrent = experiences[id];
+  if (!expCurrent) return;
+  expDuration = 0;
+  expDay = 0;
+  expSlot = null;
+
+  // Hero — gradient + icon + copy
+  const hero = document.getElementById('exp-hero');
+  hero.style.background = expCurrent.gradient;
+  document.getElementById('exp-hero-icon').innerHTML = expCurrent.icon;
+  document.getElementById('exp-hero-eyebrow').textContent = expCurrent.eyebrow;
+  document.getElementById('exp-hero-title').innerHTML = expCurrent.title;
+  document.getElementById('exp-hero-partner').innerHTML = expCurrent.partner;
+  document.getElementById('exp-description').textContent = expCurrent.desc;
+
+  // Includes list
+  const incList = document.getElementById('exp-includes-list');
+  incList.innerHTML = '';
+  expCurrent.includes.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'exp-includes-item';
+    div.innerHTML = `<div class="exp-includes-check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5L4 7L8 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>${item}</span>`;
+    incList.appendChild(div);
+  });
+
+  // Duration options
+  renderExpDurations();
+
+  // Day pills
+  const daysEl = document.getElementById('exp-days');
+  daysEl.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const pill = document.createElement('button');
+    pill.className = 'day-pill' + (i === expDay ? ' active' : '');
+    pill.innerHTML = `<div class="day-name">${expDayNames[i]}</div><div class="day-num">${expDayDates[i]}</div>`;
+    pill.onclick = () => selectExpDay(i);
+    daysEl.appendChild(pill);
+  }
+
+  renderExpSlots();
+
+  // Hide success, reset CTA
+  document.getElementById('exp-success').classList.remove('show');
+  document.getElementById('exp-cta-bar').style.display = 'block';
+  updateExpCta();
+
+  goTo('exp');
+}
+
+function renderExpDurations() {
+  const opts = document.getElementById('exp-duration-options');
+  opts.innerHTML = '';
+  expCurrent.durations.forEach((d, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'exp-duration-opt' + (i === expDuration ? ' active' : '');
+    btn.innerHTML = `<span class="exp-duration-time">${d.label}</span><span class="exp-duration-price">MXN ${d.price.toLocaleString('en-US')}</span>`;
+    btn.onclick = () => selectExpDuration(i);
+    opts.appendChild(btn);
+  });
+}
+
+function selectExpDuration(i) {
+  expDuration = i;
+  renderExpDurations();
+  updateExpCta();
+}
+
+function selectExpDay(d) {
+  expDay = d;
+  expSlot = null;
+  document.querySelectorAll('#exp-days .day-pill').forEach((p, i) => {
+    p.classList.toggle('active', i === d);
+  });
+  renderExpSlots();
+  updateExpCta();
+}
+
+function renderExpSlots() {
+  const slotsEl = document.getElementById('exp-slots');
+  const taken = expTakenSlots(expDay);
+  slotsEl.innerHTML = '';
+  expAllSlots.forEach(time => {
+    const btn = document.createElement('button');
+    btn.className = 'slot' + (taken.has(time) ? ' taken' : '');
+    btn.textContent = time;
+    if (!taken.has(time)) {
+      btn.onclick = () => selectExpSlot(btn, time);
+    }
+    slotsEl.appendChild(btn);
+  });
+}
+
+function selectExpSlot(btn, time) {
+  expSlot = time;
+  document.querySelectorAll('#exp-slots .slot').forEach(s => s.classList.remove('selected'));
+  btn.classList.add('selected');
+  updateExpCta();
+}
+
+function updateExpCta() {
+  const btn = document.getElementById('exp-cta-button');
+  const summary = document.getElementById('exp-cta-summary');
+  const total = document.getElementById('exp-cta-total');
+  if (expSlot) {
+    btn.disabled = false;
+    summary.textContent = `${expDayNames[expDay]} · ${expSlot}`;
+    total.textContent = expCurrent.durations[expDuration].price.toLocaleString('en-US');
+  } else {
+    btn.disabled = true;
+    summary.textContent = 'elige día y hora';
+    total.textContent = expCurrent ? expCurrent.durations[expDuration].price.toLocaleString('en-US') : '—';
+  }
+}
+
+function confirmExp() {
+  if (!expSlot || !expCurrent) return;
+  const price = expCurrent.durations[expDuration].price;
+  // Show success
+  const titleEl = document.getElementById('exp-success-name');
+  const detailEl = document.getElementById('exp-success-detail');
+  const metaEl = document.getElementById('exp-success-meta');
+  // Strip <em> tags for plain text in success
+  const titlePlain = expCurrent.title.replace(/<\/?em>/g, '');
+  titleEl.textContent = titlePlain;
+  detailEl.textContent = `${expDayNames[expDay]} · ${expSlot} · ${expCurrent.durations[expDuration].label}`;
+  metaEl.textContent = expCurrent.successMsg;
+  document.getElementById('exp-cta-bar').style.display = 'none';
+  document.getElementById('exp-success').classList.add('show');
+  document.querySelector('[data-screen="exp"]').scrollTop = 0;
+  // Note: not adding to running tab because Beach Club services are billed by partner, not Infiniti
+  setTimeout(() => {
+    showToast(`Reservado · <em>${titlePlain}</em>`);
+  }, 600);
+}
+
+</script>
+</body>
+</html>
