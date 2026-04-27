@@ -3796,6 +3796,12 @@ body.dark .theme-toggle .moon { opacity: 1; transform: scale(1) rotate(0); }
         <div class="success-meta" style="margin-top: 8px;">Te avisamos 15 min antes · ticket #M-2410</div>
       </div>
 
+      <!-- Post-success actions: shown after submit or when viewing existing status -->
+      <div class="guest-actions-after" id="mant-actions-after" style="display: none;">
+        <button class="guest-action-secondary" onclick="resetMant()">Otra solicitud</button>
+        <button class="guest-action-secondary" onclick="goTo('home')">Listo</button>
+      </div>
+
       <div class="footer-mark">
         <div class="infinity">∞</div>
         <div class="footer-tag">Sin costo · incluido en mantenimiento</div>
@@ -4664,6 +4670,7 @@ function resetMant(mode) {
   const success = document.getElementById('mant-success');
   const eyebrow = document.getElementById('mant-eyebrow');
   const heading = document.getElementById('mant-heading');
+  const actions = document.getElementById('mant-actions-after');
   if (mode === 'status') {
     if (form) form.style.display = 'none';
     if (eyebrow) eyebrow.textContent = 'Tu solicitud';
@@ -4677,6 +4684,7 @@ function resetMant(mode) {
       if (detail) detail.textContent = 'Asignando técnico · llega entre 4 y 7 pm';
       if (meta) meta.textContent = 'Foco baño principal · ticket #M-2410';
     }
+    if (actions) actions.style.display = 'flex';
   } else {
     if (form) form.style.display = 'flex';
     if (eyebrow) eyebrow.textContent = 'Mantenimiento';
@@ -4690,6 +4698,13 @@ function resetMant(mode) {
       if (detail) detail.textContent = 'Un técnico llegará entre 4 y 7 pm';
       if (meta) meta.textContent = 'Te avisamos 15 min antes · ticket #M-2410';
     }
+    if (actions) actions.style.display = 'none';
+    // Reset description to default
+    const desc = document.getElementById('mant-desc');
+    if (desc) desc.value = 'Hay una fuga debajo del lavabo del baño principal, está goteando despacio.';
+    // Scroll to top so the form is visible from the start
+    const screen = document.querySelector('[data-screen="mant"]');
+    if (screen) screen.scrollTop = 0;
   }
 }
 
@@ -5166,7 +5181,11 @@ function selectMantCat(el, cat) {
 function submitMant() {
   document.getElementById('mant-form').style.display = 'none';
   document.getElementById('mant-success').classList.add('show');
+  document.getElementById('mant-actions-after').style.display = 'flex';
   document.querySelector('[data-screen="mant"]').scrollTop = 0;
+  setTimeout(() => {
+    showToast('Reporte enviado · <em>te avisamos</em>');
+  }, 600);
 }
 
 /* ============================================================
